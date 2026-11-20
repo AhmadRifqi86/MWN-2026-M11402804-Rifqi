@@ -48,6 +48,7 @@ MX = 0.75
 CW = 13.333 - 2 * MX
 TOP = 1.95  # content starts here
 BOT = 7.15  # content ends here
+cw3 = (CW - 0.4) / 3  # three cards in a row
 CORNER = "FINAL · M11402804"
 
 
@@ -56,7 +57,7 @@ def slide(idx):
     s = prs.slides.add_slide(BLANK)
     s.background.fill.solid()
     s.background.fill.fore_color.rgb = BG
-    notes = NOTES[idx - 1]
+    notes = NOTES[len(prs.slides) - 1]  # slides are numbered in build order; idx is only a label
     if notes:
         s.notes_slide.notes_text_frame.text = "\n".join("• " + n for n in notes)
     return s
@@ -157,6 +158,7 @@ def rect(s, x, y, w, h, fill=None, line=None, line_w=1.0, radius=0.08, shape=Non
 
 
 def header(s, num, section, title_text, size=None):
+    num = len(prs.slides)  # numbered in build order
     _, tf = textbox(s, MX, 0.55, 9, 0.4)
     p = para(tf, first=True, space_after=0)
     run(p, f"{num:02d}   ", 13, FAINT, bold=True, font=MONO, spacing=1.5)
@@ -455,6 +457,19 @@ card(s, MX, 5.95, CW, 1.1, "",
      "timing alone**. A fourth model, **saturated**, keeps 5 packets in every queue: the papers' assumption.",
      kind="a", size=14, anchor=MSO_ANCHOR.MIDDLE)
 
+# ================================================================ 7b arrival models
+s = slide(8)
+header(s, 8, "Modification · arrival models", "Poisson vs MMPP: same mean rate, different timing")
+picture(s, SF("arrivals.png"), MX, TOP - 0.1, CW, 3.85, border=False)
+for i, (h, t, k) in enumerate([
+        ("Poisson", "Every message arrives independently at a **constant rate**. Gaps are random, so small "
+         "clumps happen by chance, but the rate never changes.", "a"),
+        ("MMPP (bursty)", "An ON/OFF switch (2-state Markov chain) sets the rate: **3.08×** for ~0.1 s, "
+         "**0.31×** for ~0.3 s. Same mean, but 25 % of the time it sends 3× harder.", "p"),
+        ("Not the same as n(t) / λ(t)", "Poisson and MMPP shape the timing **within a second**, per station. "
+         "n(t) and λ(t) change the total load **over a day**: more users or busier users.", "g")]):
+    card(s, MX + i * (cw3 + 0.2), 5.8, cw3, 1.35, h, t, kind=k, size=12.5)
+
 # ================================================================ 8 greedy search
 s = slide(8)
 header(s, 8, "Modification · policy search", "Greedy search over the 12 EDCA knobs, once per traffic model")
@@ -637,13 +652,22 @@ header(s, 18, "Part 2 · question 3", "A day is far too slow to matter: the netw
 picture(s, SF("bode_sketch.png"), MX, TOP, 5.1, 3.3)
 picture(s, F("fin_bode.png"), MX + 5.3, TOP, CW - 5.3, 3.3)
 for i, (h, t, k) in enumerate([
-        ("How to read a Bode plot", "Swing the load up and down at different speeds (x-axis). Gain 1 = the delay "
-         "follows fully. Gain → 0 = too fast, **averaged out**. The bend is the **corner**.", "n"),
-        ("What I measured (right)", "Voice and video follow load changes up to ≈ 2 Hz; BK averages anything faster "
-         "than ≈ 1 s.", "a"),
-        ("So", "A day changes **~100,000× slower** than the slowest corner: the network is always settled. Time of "
-         "day needs no fast controller.", "g")]):
-    card(s, MX + i * (cw3 + 0.2), 5.4, cw3, 1.7, h, t, kind=k, size=12.5)
+        ("What is measured", "**Mean packet delay** (send → AP) per AC while n swings 4 ↔ 9. Gain = measured "
+         "delay swing ÷ the swing the steady-state curve predicts.", "n"),
+        ("Slow vs fast region", "**Slow (green):** 0 dB = ×1, the delay follows the load fully, no lag. "
+         "**Fast (grey):** queues can't fill and drain in time: the swing is **damped** (−6 dB = half), delay "
+         "stays near its average.", "a"),
+        ("So", "A day is **tens of thousands of times slower** than the slowest corner (BK, ≈ 2.3 s period): "
+         "always in the slow region. Time of day needs no fast controller.", "g")]):
+    card(s, MX + i * (cw3 + 0.2), 5.35, cw3, 1.8, h, t, kind=k, size=12)
+
+# ================================================================ 18b Bode in time: slow vs fast
+s = slide(0)
+header(s, 0, "Part 2 · question 3, in time", "What “keeping up” looks like: the same 4 ↔ 9 swing, slow vs fast")
+picture(s, F("fin_bode_time.png"), MX, TOP, 8.3, BOT - TOP)
+rx, rw = MX + 8.5, CW - 8.5
+for i, (h, t, k) in enumerate([('Slow · 5 s swing', 'Both delays sit on the dashed steady-state line. **VI follows at once**; BK follows about **0.3 s late** and still reaches its full level. The network **keeps up**.', 'g'), ('Fast · 0.05 s swing', "Same swing, but queues can't fill or drain in 25 ms. VI moves only **0.8–1.6 ms** (not 0.75–2.2), BK stays at **2–6 ms** (not 0–75): **damped** toward the average.", 'a'), ('But damped ≠ harmless', 'Only the **mean** is smoothed. Packets that arrive in the 9-station moments still wait longer, so deadlines feel every burst. Next: why bursts cost capacity.', 'p')]):
+    card(s, rx, TOP + i * 1.75, rw, 1.65, h, t, kind=k, size=11.5)
 
 # ================================================================ 19 Jensen
 s = slide(19)

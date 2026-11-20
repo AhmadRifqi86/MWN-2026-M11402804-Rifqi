@@ -360,6 +360,92 @@ def metrics():
     save(fig, "metrics.png")
 
 
+# ------------------------------------------------------------------ Poisson vs MMPP arrivals
+def arrivals():
+    """One flow, same mean rate, 4 s: arrival instants and the instantaneous rate."""
+    lam, T = 25.0, 4.0                       # mean messages/s (illustrative)
+    on_m, off_m, kappa = 0.1, 0.3, 0.1       # as in mm-edca.cc
+    p_on = on_m / (on_m + off_m)
+    lam_on = lam / (p_on + kappa * (1 - p_on))
+
+    def draw(seed):
+        rng = np.random.default_rng(seed)
+        pois = np.cumsum(rng.exponential(1 / lam, 400))
+        pois = pois[pois < T]
+        t, on, segs, mm = 0.0, False, [], []
+        while t < T:
+            d = rng.exponential(on_m if on else off_m)
+            segs.append((t, min(t + d, T), on))
+            r = lam_on if on else kappa * lam_on
+            k = t + rng.exponential(1 / r)
+            while k < t + d and k < T:
+                mm.append(k)
+                k += rng.exponential(1 / r)
+            t += d
+            on = not on
+        return pois, segs, mm
+    # a typical draw: both close to the mean count, MMPP with several clear ON bursts
+    for seed in range(500):
+        pois, segs, mm = draw(seed)
+        n_on = sum(1 for x0, x1, o in segs if o and x1 - x0 > 0.06)
+        if abs(len(pois) - lam * T) <= 4 and abs(len(mm) - lam * T) <= 4 and 6 <= n_on <= 9:
+            break
+    fig = plt.figure(figsize=(12.5, 4.6))
+    gs = fig.add_gridspec(3, 2, width_ratios=[3.1, 1], height_ratios=[1, 1, 1.25], hspace=0.55, wspace=0.12)
+    a1, a2, a3 = (fig.add_subplot(gs[i, 0]) for i in range(3))
+    for a in (a1, a2):
+        a.set_xlim(0, T); a.set_ylim(0, 1); a.set_yticks([])
+        for sp in ("left", "right", "top"):
+            a.spines[sp].set_visible(False)
+        a.tick_params(labelbottom=False)
+    a1.vlines(pois, 0.1, 0.9, color=ACC, lw=1.4)
+    a1.set_title(f"Poisson: {len(pois)} messages, gaps random but the rate never changes",
+                 loc="left", fontsize=10.5, color=INK)
+    for x0, x1, o in segs:
+        if o:
+            a2.axvspan(x0, x1, color=WARM, lw=0)
+    a2.vlines(mm, 0.1, 0.9, color=PEAK, lw=1.4)
+    a2.set_title(f"MMPP: {len(mm)} messages, packed into ON periods (shaded), sparse in OFF",
+                 loc="left", fontsize=10.5, color=INK)
+    a3.hlines(1, 0, T, color=ACC, lw=2, label="Poisson rate")
+    xs, ys = [], []
+    for x0, x1, o in segs:
+        v = (lam_on if o else kappa * lam_on) / lam
+        xs += [x0, x1]; ys += [v, v]
+    a3.plot(xs, ys, color=PEAK, lw=1.6, label="MMPP rate")
+    a3.axhline(1, color=MUTED, ls=":", lw=0.9)
+    a3.set(xlim=(0, T), ylim=(0, 3.9), xlabel="time [s]", ylabel="rate / mean")
+    a3.set_yticks([0.31, 1, 3.08], ["0.31×", "1× (mean)", "3.08×"])
+    a3.text(0.03, 1.22, "Poisson: always 1×", color=ACC, fontsize=9, fontweight="bold")
+    first_on = next(x0 for x0, x1, o in segs if o and x1 - x0 > 0.06)
+    a3.text(first_on, 3.3, "MMPP", color=PEAK, fontsize=9, fontweight="bold")
+    a3.set_title("Instantaneous rate: same long-run mean (dotted), very different short-term load",
+                 loc="left", fontsize=10.5, color=INK)
+    for a in (a1, a2, a3):
+        a.spines["top"].set_visible(False); a.spines["right"].set_visible(False)
+    # MMPP state diagram
+    ad = fig.add_subplot(gs[:, 1]); ad.set_xlim(0, 10); ad.set_ylim(0, 10); ad.axis("off")
+    ad.set_aspect("equal", adjustable="datalim")
+    ad.text(5, 9.6, "MMPP = a 2-state Markov chain\nthat switches the Poisson rate",
+            ha="center", va="top", fontsize=10, color=INK, fontweight="bold")
+    for (x, lab, sub, fc, ec) in [(5, "ON", "rate 3.08 × mean\nstays ~0.1 s\n25 % of the time", WARM, PEAK),
+                                  (5, "OFF", "rate 0.31 × mean\nstays ~0.3 s\n75 % of the time", CARD, ACC)]:
+        y = 6.2 if lab == "ON" else 2.2
+        ad.add_patch(Circle((x - 1.7, y), 1.05, fc=fc, ec=ec, lw=1.8))
+        ad.text(x - 1.7, y, lab, ha="center", va="center", fontsize=11, fontweight="bold", color=ec)
+        ad.text(x - 0.4, y, sub, ha="left", va="center", fontsize=8.6, color=INK)
+    ad.add_patch(FancyArrowPatch((2.8, 5.1), (2.8, 3.3), arrowstyle="-|>", mutation_scale=13,
+                                 color=MUTED, lw=1.3, connectionstyle="arc3,rad=0.45"))
+    ad.add_patch(FancyArrowPatch((3.8, 3.3), (3.8, 5.1), arrowstyle="-|>", mutation_scale=13,
+                                 color=MUTED, lw=1.3, connectionstyle="arc3,rad=0.45"))
+    ad.text(5, 0.25, "Poisson = only one state:\nthe rate is always the mean", ha="center", va="bottom",
+            fontsize=9, color=ACC)
+    fig.savefig(os.path.join(OUT, "arrivals.png"), dpi=150, bbox_inches="tight")
+    plt.close(fig)
+    print("wrote arrivals.png")
+
+
 if __name__ == "__main__":
-    for f in (topology, load_forms, greedy, objective, backoff_flow, metrics, bode_sketch, jensen, flow):
+    for f in (topology, load_forms, greedy, objective, backoff_flow, metrics, bode_sketch, jensen, flow,
+              arrivals):
         f()

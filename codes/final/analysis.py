@@ -431,14 +431,42 @@ def sine():
         ax[0].semilogx(wg, 20 * np.log10(abs(H)), color=AC_COL[ac], lw=0.9, ls="--",
                        label=f"1st order, τ = {ac} t63 = {tau * 1e3:.0f} ms")
         ax[1].semilogx(wg, np.degrees(np.angle(H)), color=AC_COL[ac], lw=0.9, ls="--")
-    ax[0].set(xlabel="ω [rad/s]", ylabel="|Y| / |Y_quasi-static| [dB]", title="(a) gain",
-              ylim=(-40, 5))
-    ax[1].set(xlabel="ω [rad/s]", ylabel="phase [deg]", title="(b) phase")
+    ax[0].set(xlabel="ω [rad/s]", ylabel="delay swing ÷ steady-state swing [dB]", title="(a) gain",
+              ylim=(-40, 13))
+    ax[1].set(xlabel="ω [rad/s]", ylabel="phase [deg]", title="(b) phase", ylim=(-100, 40))
+
+    def corner(out):
+        """ω where the measured gain first falls below −3 dB (interpolated in log ω)."""
+        d = s.sort_values("omega")
+        db, lw_ = 20 * np.log10(d[f"gain_{out}"].values), np.log10(d.omega.values)
+        for i in range(1, len(db)):
+            if db[i] < -3 <= db[i - 1]:
+                return 10 ** (lw_[i - 1] + (-3 - db[i - 1]) / (db[i] - db[i - 1]) * (lw_[i] - lw_[i - 1]))
+        return np.nan
+    wc = {ac: corner(ac) for ac in ["VI", "BE", "BK"]}
+    xl = (3e-5, 2e3)
     for a in ax:
+        a.set_xlim(*xl)
+        a.axvspan(xl[0], wc["BK"], color="#e6f3ec", lw=0, zorder=0)   # slow: every AC follows
+        a.axvspan(wc["VI"], xl[1], color="#eef0f4", lw=0, zorder=0)   # fast: every AC averages
+        for ac in ["BK", "BE", "VI"]:
+            a.axvline(wc[ac], color=AC_COL[ac], ls="-", lw=1.1, alpha=0.8)
+        a.axvspan(2 * np.pi / 0.4, 2 * np.pi / 0.1, facecolor="none", edgecolor="#d97a2b",
+                  hatch="///", lw=0, alpha=0.45)
         a.axvline(2 * np.pi / 86400, color="#c23b5a", ls=":", lw=0.9)
-        a.axvspan(2 * np.pi / 0.4, 2 * np.pi / 0.1, color="#fbeee3", lw=0)
-    ax[0].text(1.1e-4, 2, "1 day", color="#c23b5a", fontsize=8)
-    ax[0].text(17, -36, "MMPP\ncycle", color="#d97a2b", fontsize=8)
+    ax[0].text(1.1e-4, -8, "1 day", color="#c23b5a", fontsize=8)
+    ax[0].text(17, -37, "MMPP\ncycle", color="#d97a2b", fontsize=8)
+    ax[0].text(np.sqrt(xl[0] * wc["BK"]), 9.5, "SLOW: every AC follows the load\n(quasi-static, 0 dB, no lag)",
+               ha="center", va="center", fontsize=8, color="#1f8a52", fontweight="bold")
+    ax[0].text(np.sqrt(wc["BK"] * wc["VI"]), 9.5, "BK, BE average;\nVI follows", ha="center", va="center",
+               fontsize=7.5, color=MUTED)
+    ax[0].text(np.sqrt(wc["VI"] * xl[1]), 9.5, "FAST: every\nAC averages", ha="center", va="center",
+               fontsize=8, color=INK, fontweight="bold")
+    ax[1].text(1.1e-4, -52, "corners (gain = −3 dB):", fontsize=8, color=INK, fontweight="bold")
+    for i, ac in enumerate(["BK", "BE", "VI"]):
+        ax[1].text(1.1e-4, -64 - 11 * i, f"{ac}: ω = {wc[ac]:.1f} rad/s  (period {2 * np.pi / wc[ac]:.2g} s)",
+                   color=AC_COL[ac], fontsize=8)
+    print("measured -3 dB corners [rad/s]:", {k: round(v, 2) for k, v in wc.items()})
     ax[0].legend(fontsize=7.5, loc="lower left", bbox_to_anchor=(0.12, 0.0))
     fig.suptitle("Frequency response to a sinusoidal number of stations, n(t) = 4…9, Poisson traffic, "
                  "10 seeds per period", fontsize=10, color=INK)
@@ -571,6 +599,61 @@ def _collapsed(f):
     share = (g.VI_late + g.VI_sent - g.VI_rx) / g.VI_sent.clip(lower=1)
     return bool((share > 0.5).any())
 
+def sinetime():
+    """Time view of the sine runs: one slow (5 s) and one fast (0.05 s) period, folded over all
+    periods and seeds, measured delay against the steady-state curve evaluated at n(t)."""
+    lc = load("loadcurve.csv")
+    lc = lc[(lc.traffic == "poisson") & (lc.edca == to_str(DEFAULT))]
+    m = lc.groupby("n").mean(numeric_only=True)
+    cols = ["n"] + [f"{a}_{k}" for a in ACS for k in ("rx", "mean_ms")]
+    fig, ax = plt.subplots(3, 2, figsize=(12, 6.4), sharex="col")
+    for j, (per, name) in enumerate([(5.0, "slow: one swing every 5 s"),
+                                     (0.05, "fast: one swing every 0.05 s")]):
+        files = sorted(glob.glob(os.path.join(TS, f"sine_sine{per:g}_s*.csv")))
+        if not files:
+            raise FileNotFoundError(f"sine_sine{per}")
+        dt = np.diff(pd.read_csv(files[0], usecols=["t"]).t.values[:2])[0]
+        nb = int(round(per / dt))  # one phase bin per time bin
+        acc = {"n": np.zeros(nb), "w": np.zeros(nb)}
+        for ac in ("VI", "BK"):
+            acc[ac], acc[ac + "w"] = np.zeros(nb), np.zeros(nb)
+        for f in files:
+            d = pd.read_csv(f)
+            d = d[d.t >= 3.0]
+            ph = np.round(((d.t.values - 2.0) % per) / dt).astype(int) % nb
+            np.add.at(acc["n"], ph, d.n.values)
+            np.add.at(acc["w"], ph, 1)
+            for ac in ("VI", "BK"):
+                rx, md = d[f"{ac}_rx"].values, np.nan_to_num(d[f"{ac}_mean_ms"].values)
+                np.add.at(acc[ac], ph, rx * md)
+                np.add.at(acc[ac + "w"], ph, rx)
+        phase = (np.arange(nb) + 0.5) / nb
+        tt = np.r_[phase, phase + 1] * per
+        nn = np.tile(acc["n"] / acc["w"], 2)
+        ax[0, j].plot(tt, nn, color=INK, lw=1.6)
+        ax[0, j].set_title(name, fontsize=11, color=INK, loc="left")
+        for i, ac in enumerate(("VI", "BK"), start=1):
+            y = np.tile(acc[ac] / np.where(acc[ac + "w"] > 0, acc[ac + "w"], np.nan), 2)
+            q = np.interp(nn, m.index.values, m[f"{ac}_mean_ms"].values)
+            ax[i, j].plot(tt, q, color=MUTED, ls="--", lw=1.3, label="steady state at the current n")
+            ax[i, j].plot(tt, y, color=AC_COL[ac], lw=1.8, label=f"measured {ac} mean delay")
+            ax[i, j].set_ylim(0, None)
+        ax[2, j].set_xlabel("time [s]")
+    ax[0, 0].set_ylabel("stations n(t)")
+    ax[1, 0].set_ylabel("VI delay [ms]")
+    ax[2, 0].set_ylabel("BK delay [ms]")
+    fig.suptitle("Same 4 ↔ 9 swing at two speeds (Poisson, default EDCA, 10 seeds, folded over all periods)",
+                 fontsize=10.5, color=INK)
+    from matplotlib.lines import Line2D
+    fig.legend([Line2D([], [], color=MUTED, ls="--", lw=1.3), Line2D([], [], color=AC_COL["VI"], lw=1.8),
+                Line2D([], [], color=AC_COL["BK"], lw=1.8)],
+               ["steady state at the current n (what a settled network would show)", "measured VI mean delay",
+                "measured BK mean delay"], loc="upper center", bbox_to_anchor=(0.5, 0.955), ncol=3,
+               fontsize=8.5, frameon=False)
+    fig.tight_layout(rect=(0, 0, 1, 0.94))
+    savefig(fig, "fin_bode_time.png")
+
+
 
 def ratecurve():
     """Same aggregate load reached two ways: n stations at the nominal rate (load curves and
@@ -677,7 +760,7 @@ def rateday():
 
 if __name__ == "__main__":
     what = sys.argv[1]
-    order = ["sat", "loadcurve", "ablation", "search", "crosseval", "step", "sine", "mmpp", "day",
+    order = ["sat", "loadcurve", "ablation", "search", "crosseval", "step", "sine", "sinetime", "mmpp", "day",
              "ratecurve", "rateday"]
     for w in (order if what == "all" else [what]):
         try:
