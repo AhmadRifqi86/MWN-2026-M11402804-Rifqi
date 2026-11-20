@@ -1,0 +1,9 @@
+traffic,policy,load_via,capacity_station_eq
+poisson,default,stations,8.0
+poisson,default,rate,7.0
+poisson,opt_poisson,stations,9.0
+poisson,opt_poisson,rate,9.0
+real,default,stations,9.0
+real,default,rate,8.0
+real,opt_poisson,stations,10.0
+real,opt_poisson,rate,10.0

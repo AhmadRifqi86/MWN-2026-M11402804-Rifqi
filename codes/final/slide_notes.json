@@ -1,0 +1,129 @@
+[
+ [
+  "My final project asks whether the EDCA settings that the analytical papers call optimal still work when traffic looks like real traffic.",
+  "Two parts: first which parameter set is best per traffic type, then whether the set should change during the day."
+ ],
+ [
+  "Both baselines assume saturation: every queue always has a frame. That is how their Markov chains stay solvable.",
+  "Real traffic: talkspurts, 2–4 packet video bursts with a 10 ms deadline, heavy-tailed web objects.",
+  "The orange box is a hypothesis, not a result. Say: 'this is what I expected; the results will show whether it holds.' It does: the saturation-optimal set turns out to be the worst."
+ ],
+ [
+  "Bianchi gave the template, Kong and Xiao extended it, Banchs & Vollero computed optimal windows: all under saturation.",
+  "Malone showed that non-saturation changes the answer, but only for DCF. Boggia and Patras adapt EDCA, but don't say when adaptation is worth it.",
+  "The next slide explains what a Markov chain is and the symbols in this table."
+ ],
+ [
+  "A Markov chain only needs the current state to predict the next. Here: which backoff stage the queue is in, and its counter.",
+  "Walk the flowchart: a new frame starts at stage 0, draws a counter, counts down on idle slots and transmits at 0. Success: next frame, back to stage 0. Collision: next stage with a window σ times wider; past the retry limit L the frame is dropped.",
+  "Careful with p: it is the collision probability of one attempt. The drop probability is p^(L+1), all attempts collided.",
+  "Saturation matters because the chain assumes there is always a next frame. With empty queues the station leaves the chain, which is why the papers' answers may not hold."
+ ],
+ [
+  "Kept from A4: one AP, stations on a circle, ideal channel, uplink, retry 7, TXOP 0, the measurement code.",
+  "Changed: 4 ACs instead of 2, 802.11a instead of 802.11b, and the traffic.",
+  "Defend the PHY: 2.5 Mb/s per station on 802.11b would overload at two stations, leaving nothing to optimize.",
+  "QoS capacity n* is the headline number in every result."
+ ],
+ [
+  "Left: one AP in the middle, n stations on a 5 m circle, each with four EDCA queues, all sending uplink to the AP.",
+  "Right: the busy hour can mean more users or busier users. n(t): stations join and leave, each sends at its normal rate. λ(t): the same 12 stations are always there, each sends more or less.",
+  "At every moment the total load is the same in both. Part 2 asks whether that difference matters for EDCA."
+ ],
+ [
+  "Top table: what each AC carries and how big its messages are. That is the same in every model.",
+  "Bottom table: when messages arrive. Poisson and MMPP use one rule for all classes. 'Realistic' gives each class the arrival pattern of its own application.",
+  "Key sentence: the mean load is identical across columns, so any difference comes from timing alone."
+ ],
+ [
+  "(a) The 12 knobs: CWmin, CWmax and AIFSN for each of the four ACs, starting from the 802.11e default.",
+  "(b) One step: try every knob one grid step up and down, simulate each, keep the best. If it improves J, move and keep pushing the same knob. Stop when nothing improves.",
+  "(c) A real run: under realistic traffic, one move, raising BE's AIFSN from 3 to 8, fixes almost everything.",
+  "Greedy means it always takes the best single step; it can stop at a local optimum, which is in the limitations."
+ ],
+ [
+  "J has three parts: a large penalty for each QoS target that is missed, plus goodput, minus a small BE-delay term.",
+  "Each miss is divided by the target's own limit, so a 2 ms miss on a 20 ms target counts the same as a 0.5 % miss on a 5 % target.",
+  "The weight 100 means the search first fixes every target, and only then cares about goodput.",
+  "The saturated search uses the papers' objective instead, because under saturation every queue is full and only throughput and access delay are defined the way the papers define them."
+ ],
+ [
+  "Control theory treats the network as a box: the input is the EDCA set, the output is QoS, and the disturbance is the load.",
+  "The four boxes are the four questions part 2 answers, in plain words. Each box title is the control-theory name.",
+  "The dashed loop is the controller I test at the end: it measures how busy the channel is and switches to a high-load EDCA set above 0.6."
+ ],
+ [
+  "Left: what one ns-3 run does. Right: how the runs are combined into the experiments.",
+  "MaxDelay is 500 ms for non-saturated runs and 3600 s for saturated runs; delay is measured from send to the AP.",
+  "Everything reproduces with run_all.sh in about 5–6 hours."
+ ],
+ [
+  "Before changing the traffic, I checked that Kong's lesson still holds with 4 ACs on the new PHY. It does.",
+  "'Saturated' here means every queue always has packets waiting; nothing is dropped on purpose.",
+  "VO and VI take the channel, BK starves from n = 4, and total throughput collapses because the high ACs' windows are tiny."
+ ],
+ [
+  "Default capacity: 5 under MMPP, 8 under Poisson, 9 under realistic traffic, at the same mean load.",
+  "Video is always the first target to fail. The dotted lines are the targets. Realistic traffic is easier than Poisson: periodic video frames rarely land on each other.",
+  "Goodput is the useful data that reached the AP per second; busy fraction is the share of time the AP hears the channel busy.",
+  "Ablation: replacing variable lengths with fixed ones changes capacity by at most one station."
+ ],
+ [
+  "(a) how J improved per step; (b) the effect of each single knob move at the default, per traffic model.",
+  "Every realistic optimum first raises BE's AIFSN, putting BE below BK. BE's bursts delay video; BK is light and smooth.",
+  "A smaller VI window is the best move under saturation and among the worst with real video: overlapping bursts collide again and again.",
+  "Why MMPP is searched at 6 stations: each search runs at the first n where the default fails. The default holds 5 stations under MMPP, so it fails at 6."
+ ],
+ [
+  "Every searched set run under every traffic model. Top row: share of video frames on time; bottom row: BE delay.",
+  "Answer: no. The saturation-optimal set is worst under every realistic model, and the only set that ever breaks the voice target.",
+  "The Poisson-optimal set generalizes best: 9 / 6 / 10.",
+  "The default's MMPP value of 5 comes from the dense load curve; the cross-evaluation grid itself has no n = 5.",
+  "If asked 'isn't BE just paying?': yes, BE has no target in A3; that is in the limitations."
+ ],
+ [
+  "This section uses control theory, but the ideas are simple. Use the shower: how much a knob turn changes the temperature, how long it takes, and whether fast wiggles get averaged out.",
+  "The one word to remember is quasi-static: load changes so slowly that the network is always settled. If that holds over a day, no fast controller is needed."
+ ],
+ [
+  "How to read: the load jumps at t = 0; the curves rise to the new delay level; response time is when they have covered 63 % of the change.",
+  "Answer to Q2: voice, video and web settle in tens of milliseconds; background takes up to half a second because it has the lowest priority.",
+  "Answer to Q1: the effect of a knob depends on the traffic. A smaller VI window helps under saturation and hurts with real video.",
+  "Detail if asked: the prediction comes from Morse's queue relaxation time; measured values are within a small factor of it."
+ ],
+ [
+  "Left is an illustration of how to read the plot; right is the measurement.",
+  "We vary the number of stations as a sine wave and change how fast it oscillates. Slow: the delay follows exactly (gain 1). Fast: the network can't keep up and the swing is averaged out.",
+  "Measured: voice and video follow up to about 2 Hz. A real day is five orders of magnitude slower than that.",
+  "So the network is quasi-static over a day. Bursts, however, sit right at the corner: next slide."
+ ],
+ [
+  "Same mean load, but bursty traffic loses three stations. Why?",
+  "Left: near capacity, the curve bends upward. Being quiet most of the time and very busy some of the time is worse than being steady at the average. That is Jensen's inequality.",
+  "Right: averaging the Poisson curve over the ON and OFF loads predicts the MMPP result within 1–2 points.",
+  "This works for voice and video because they react faster than a 0.1 s burst. BK reacts more slowly, so it sees the average load and the prediction overestimates its loss."
+ ],
+ [
+  "Setup: users go from 2 to 12 and back over 120 s. The previous slides showed that this is slow enough to stand in for a real day.",
+  "The middle panel shows late video packets. Runs are fine until about 11 users; then some tip into a jam and stay there until users leave. Control theory calls it bistability or hysteresis; a traffic jam is the simple picture.",
+  "The Poisson-optimal set jams in 2 of 20 runs, the realistic-optimal one in 9 of 20 (significant, p ≈ 0.03), and the default every time.",
+  "The switching controller (default ↔ Poisson-opt.) jams in 4 of 20: no better than using the Poisson-optimal set all day. It switches at about 8 users, long before the peak."
+ ],
+ [
+  "Same load, carried two ways, as on the topology slide.",
+  "Below capacity there is no difference. At the peak, with the default set, 12 lighter users always jam and 7 heavier users never do.",
+  "So the number of users competing for the channel decides whether the jam happens. Each extra contender adds collisions.",
+  "Self-critique: my A1 model raised only the rate per user, so it underestimated this risk."
+ ],
+ [
+  "Pick four: one BSS uplink ideal channel; no TCP; a local search with 5 seeds per point; one controller design.",
+  "The direction should carry over to 802.11ax; the station counts won't."
+ ],
+ [
+  "Tell it as a story. One: the saturation-tuned set is the worst under real traffic.",
+  "Two: what decides it is arrival timing and class behaviour; put BE below BK.",
+  "Three: over a day the network is always settled, so one fixed set is enough.",
+  "Four: the real danger is a rush-hour jam that depends on how many users compete. Choose the set with the most margin at the peak.",
+  "The three boxes at the bottom are the evidence, one number per finding: capacity 5/8/9 shows timing matters; 2 vs 9 jams shows margin matters; 0 vs 10 shows the number of contenders matters."
+ ]
+]

@@ -1,0 +1,156 @@
+{
+ "traffic": "sat",
+ "n": 10,
+ "seeds": [
+  1,
+  2,
+  3
+ ],
+ "simTime": 13.0,
+ "start": "3,7,2/7,15,2/15,1023,3/15,1023,7",
+ "final": "7,15,2/1,7,2/31,1023,3/31,63,2",
+ "path": [
+  {
+   "iter": 0,
+   "policy": "3,7,2/7,15,2/15,1023,3/15,1023,7",
+   "J": -141.9824,
+   "violations": {
+    "VO_acc": 0.0,
+    "VI_acc": 0.4731,
+    "BK_share": 1.0
+   },
+   "best_move": "VI CWmax -",
+   "best_J": -97.2176
+  },
+  {
+   "iter": 1,
+   "policy": "3,7,2/7,7,2/15,1023,3/15,1023,7",
+   "J": -97.2176,
+   "violations": {
+    "VO_acc": 0.0,
+    "VI_acc": 0.013,
+    "BK_share": 1.0
+   },
+   "best_move": "VI CWmin -",
+   "best_J": -96.1418
+  },
+  {
+   "iter": 2,
+   "policy": "3,7,2/3,7,2/15,1023,3/15,1023,7",
+   "J": -96.1418,
+   "violations": {
+    "VO_acc": 0.0,
+    "VI_acc": 0.0,
+    "BK_share": 1.0
+   },
+   "best_move": "VO CWmax +",
+   "best_J": -93.9636
+  },
+  {
+   "iter": 3,
+   "policy": "3,15,2/3,7,2/15,1023,3/15,1023,7",
+   "J": -93.9636,
+   "violations": {
+    "VO_acc": 0.0,
+    "VI_acc": 0.0,
+    "BK_share": 1.0
+   },
+   "best_move": "VO CWmin +",
+   "best_J": -93.3976
+  },
+  {
+   "iter": 4,
+   "policy": "7,15,2/3,7,2/15,1023,3/15,1023,7",
+   "J": -93.3976,
+   "violations": {
+    "VO_acc": 0.0,
+    "VI_acc": 0.0,
+    "BK_share": 1.0
+   },
+   "best_move": "BK AIFSN -",
+   "best_J": -93.0539
+  },
+  {
+   "iter": 5,
+   "policy": "7,15,2/3,7,2/15,1023,3/15,1023,2",
+   "J": -61.2779,
+   "violations": {
+    "VO_acc": 0.0,
+    "VI_acc": 0.003,
+    "BK_share": 0.6736
+   },
+   "best_move": "BK CWmax -",
+   "best_J": -50.2355
+  },
+  {
+   "iter": 6,
+   "policy": "7,15,2/3,7,2/15,1023,3/15,63,2",
+   "J": 3.3553,
+   "violations": {
+    "VO_acc": 0.0,
+    "VI_acc": 0.0245,
+    "BK_share": 0.0
+   },
+   "best_move": "VI CWmin -",
+   "best_J": 3.605
+  },
+  {
+   "iter": 7,
+   "policy": "7,15,2/1,7,2/15,1023,3/15,63,2",
+   "J": 3.605,
+   "violations": {
+    "VO_acc": 0.018,
+    "VI_acc": 0.0,
+    "BK_share": 0.0
+   },
+   "best_move": "BK CWmin +",
+   "best_J": 4.9981
+  },
+  {
+   "iter": 8,
+   "policy": "7,15,2/1,7,2/15,1023,3/31,63,2",
+   "J": 4.9981,
+   "violations": {
+    "VO_acc": 0.0041,
+    "VI_acc": 0.0,
+    "BK_share": 0.0
+   },
+   "best_move": "BE CWmin +",
+   "best_J": 5.1268
+  },
+  {
+   "iter": 9,
+   "policy": "7,15,2/1,7,2/31,1023,3/31,63,2",
+   "J": 5.1268,
+   "violations": {
+    "VO_acc": 0.0031,
+    "VI_acc": 0.0,
+    "BK_share": 0.0
+   },
+   "best_move": "BE CWmin -",
+   "best_J": 4.9981
+  }
+ ],
+ "static_gain": {
+  "VO CWmin -": -0.1953,
+  "VO CWmax -": -4.4135,
+  "VO CWmin +": 2.7124,
+  "VO CWmax +": 7.3544,
+  "VO AIFSN +": -25.7436,
+  "VI CWmin -": 10.6221,
+  "VI CWmax -": 44.7648,
+  "VI CWmin +": -6.1052,
+  "VI CWmax +": -65.8401,
+  "VI AIFSN +": -487.069,
+  "BE CWmin -": 0.8715,
+  "BE CWmax -": 0.362,
+  "BE AIFSN -": -1.1557,
+  "BE CWmin +": 0.3356,
+  "BE AIFSN +": 2.245,
+  "BK CWmin -": 1.8146,
+  "BK CWmax -": 0.0,
+  "BK AIFSN -": 1.7878,
+  "BK CWmin +": -0.2139,
+  "BK AIFSN +": 0.9391
+ }
+}

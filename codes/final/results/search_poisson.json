@@ -1,0 +1,114 @@
+{
+ "traffic": "poisson",
+ "n": 10,
+ "seeds": [
+  1,
+  2,
+  3
+ ],
+ "simTime": 13.0,
+ "start": "3,7,2/7,15,2/15,1023,3/15,1023,7",
+ "final": "3,15,2/15,15,2/15,1023,9/31,511,7",
+ "path": [
+  {
+   "iter": 0,
+   "policy": "3,7,2/7,15,2/15,1023,3/15,1023,7",
+   "J": -2165.6565,
+   "violations": {
+    "VO_p95": 0.0,
+    "VO_viol": 0.0,
+    "VI_frames": 13.5086,
+    "BK_loss": 8.345
+   },
+   "best_move": "BE AIFSN +",
+   "best_J": -1444.6727
+  },
+  {
+   "iter": 1,
+   "policy": "3,7,2/7,15,2/15,1023,9/15,1023,7",
+   "J": -217.7904,
+   "violations": {
+    "VO_p95": 0.0,
+    "VO_viol": 0.0,
+    "VI_frames": 2.3555,
+    "BK_loss": 0.0
+   },
+   "best_move": "VI CWmin +",
+   "best_J": -172.5444
+  },
+  {
+   "iter": 2,
+   "policy": "3,7,2/15,15,2/15,1023,9/15,1023,7",
+   "J": -172.5444,
+   "violations": {
+    "VO_p95": 0.0,
+    "VO_viol": 0.0,
+    "VI_frames": 1.9046,
+    "BK_loss": 0.0
+   },
+   "best_move": "BK CWmin +",
+   "best_J": -128.0828
+  },
+  {
+   "iter": 3,
+   "policy": "3,7,2/15,15,2/15,1023,9/31,1023,7",
+   "J": -128.0828,
+   "violations": {
+    "VO_p95": 0.0,
+    "VO_viol": 0.0,
+    "VI_frames": 1.4626,
+    "BK_loss": 0.0
+   },
+   "best_move": "BK CWmax -",
+   "best_J": -116.9284
+  },
+  {
+   "iter": 4,
+   "policy": "3,7,2/15,15,2/15,1023,9/31,511,7",
+   "J": -116.9284,
+   "violations": {
+    "VO_p95": 0.0,
+    "VO_viol": 0.0,
+    "VI_frames": 1.3508,
+    "BK_loss": 0.0
+   },
+   "best_move": "VO CWmax +",
+   "best_J": -110.6222
+  },
+  {
+   "iter": 5,
+   "policy": "3,15,2/15,15,2/15,1023,9/31,511,7",
+   "J": -110.6222,
+   "violations": {
+    "VO_p95": 0.0,
+    "VO_viol": 0.0,
+    "VI_frames": 1.2881,
+    "BK_loss": 0.0
+   },
+   "best_move": "VO CWmin -",
+   "best_J": -114.3355
+  }
+ ],
+ "static_gain": {
+  "VO CWmin -": -74.2506,
+  "VO CWmax -": 76.9788,
+  "VO CWmin +": 35.4246,
+  "VO CWmax +": 1.9861,
+  "VO AIFSN +": 118.3914,
+  "VI CWmin -": -872.5436,
+  "VI CWmax -": -1437.6477,
+  "VI CWmin +": 185.0418,
+  "VI CWmax +": 168.4627,
+  "VI AIFSN +": -2504.8641,
+  "BE CWmin -": -653.754,
+  "BE CWmax -": 57.8116,
+  "BE AIFSN -": -1714.4015,
+  "BE CWmin +": 581.9655,
+  "BE AIFSN +": 720.9838,
+  "BK CWmin -": -136.3639,
+  "BK CWmax -": 58.0357,
+  "BK AIFSN -": -187.9383,
+  "BK CWmin +": 55.5544,
+  "BK AIFSN +": 339.8292
+ }
+}

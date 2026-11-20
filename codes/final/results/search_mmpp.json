@@ -1,0 +1,62 @@
+{
+ "traffic": "mmpp",
+ "n": 6,
+ "seeds": [
+  1,
+  2,
+  3
+ ],
+ "simTime": 13.0,
+ "start": "3,7,2/7,15,2/15,1023,3/15,1023,7",
+ "final": "3,7,2/7,15,2/15,1023,7/15,1023,7",
+ "path": [
+  {
+   "iter": 0,
+   "policy": "3,7,2/7,15,2/15,1023,3/15,1023,7",
+   "J": -173.9142,
+   "violations": {
+    "VO_p95": 0.0,
+    "VO_viol": 0.0,
+    "VI_frames": 1.8907,
+    "BK_loss": 0.0
+   },
+   "best_move": "BE AIFSN +",
+   "best_J": -36.181
+  },
+  {
+   "iter": 1,
+   "policy": "3,7,2/7,15,2/15,1023,7/15,1023,7",
+   "J": 14.8869,
+   "violations": {
+    "VO_p95": 0.0,
+    "VO_viol": 0.0,
+    "VI_frames": 0.0,
+    "BK_loss": 0.0
+   },
+   "best_move": "BE AIFSN +",
+   "best_J": 14.8934
+  }
+ ],
+ "static_gain": {
+  "VO CWmin -": 13.4837,
+  "VO CWmax -": 70.6597,
+  "VO CWmin +": -15.5747,
+  "VO CWmax +": 31.911,
+  "VO AIFSN +": 68.0908,
+  "VI CWmin -": -5.6929,
+  "VI CWmax -": 18.8365,
+  "VI CWmin +": 75.1775,
+  "VI CWmax +": 36.2012,
+  "VI AIFSN +": -99.6688,
+  "BE CWmin -": -57.6115,
+  "BE CWmax -": 10.3089,
+  "BE AIFSN -": -0.2461,
+  "BE CWmin +": 109.9477,
+  "BE AIFSN +": 137.7332,
+  "BK CWmin -": 40.4581,
+  "BK CWmax -": 0.0,
+  "BK AIFSN -": -0.5927,
+  "BK CWmin +": 78.6494,
+  "BK AIFSN +": 49.0024
+ }
+}
