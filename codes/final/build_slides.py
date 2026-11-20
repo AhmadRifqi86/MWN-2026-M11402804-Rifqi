@@ -219,7 +219,7 @@ def bullets(s, x, y, w, h, items, size=15, gap=8):
         rich(p, it, size)
 
 
-def table(s, x, y, w, col_w, rows, size=12, head_size=11, row_h=0.36, hl=(), align_right=()):
+def table(s, x, y, w, col_w, rows, size=12, head_size=11, row_h=0.36, hl=(), align_right=(), col_colors=None):
     """rows[0] is the header. Cell markup as in rich(); hl = row indices to tint."""
     shp = s.shapes.add_table(len(rows), len(rows[0]), Inches(x), Inches(y), Inches(w),
                              Inches(row_h * len(rows)))
@@ -239,7 +239,9 @@ def table(s, x, y, w, col_w, rows, size=12, head_size=11, row_h=0.36, hl=(), ali
             cell.margin_top = cell.margin_bottom = Inches(0.03)
             cell.vertical_anchor = MSO_ANCHOR.MIDDLE
             cell.fill.solid()
-            cell.fill.fore_color.rgb = ACCENT if r == 0 else (CARD if r in hl else (CARD2 if r % 2 else BG))
+            cc = col_colors[c] if col_colors else None
+            cell.fill.fore_color.rgb = ((cc or ACCENT) if r == 0 else
+                                        (CARD if r in hl else (CARD2 if r % 2 else BG)))
             p = cell.text_frame.paragraphs[0]
             cell.text_frame.word_wrap = True
             if c in align_right:
@@ -247,7 +249,7 @@ def table(s, x, y, w, col_w, rows, size=12, head_size=11, row_h=0.36, hl=(), ali
             if r == 0:
                 run(p, val, head_size, BG, bold=True)
             else:
-                rich(p, val, size)
+                rich(p, val, size, cc or INK)
     return tbl
 
 
@@ -555,15 +557,20 @@ rich(para(tf, first=True, space_after=0), "T = 20 s window. Only data that arriv
 s = slide(14)
 header(s, 14, "Results · policy search", "Every realistic optimum puts BE below BK")
 picture(s, F("fin_search.png"), MX, TOP, CW, 2.75)
-table(s, MX, TOP + 2.9, 7.9, [1.6, 4.6, 1.5], [
-    ["Model (design n*)", "Optimum VO / VI / BE / BK (CWmin, CWmax, AIFSN)", "J"],
-    ["saturated (10)", "7,15,2 / **1,7,2** / 31,1023,3 / **31,63,2**", "−142 → 5.1"],
-    ["Poisson (10)", "3,15,2 / **15,15,2** / 15,1023,**9** / 31,511,7", "−2166 → −111"],
-    ["MMPP (6)", "3,7,2 / 7,15,2 / 15,1023,**7** / 15,1023,7", "−174 → 14.9"],
-    ["realistic (10)", "3,7,2 / **15,15,2** / 31,1023,**8** / 31,1023,**5**", "−683 → 19.0"]],
-    size=12, head_size=11, row_h=0.36, hl=(3,), align_right=(2,))
-caption(s, MX, TOP + 4.75, 7.9, "* design n = first n where the default fails. The default holds 5 stations "
-        "under MMPP, so its search runs at 6.", size=11)
+AC_VO, AC_VI = RGBColor(0x2F, 0x63, 0xE6), RGBColor(0xC8, 0x64, 0x1C)
+AC_BE, AC_BK = RGBColor(0x1F, 0x8A, 0x52), RGBColor(0x7C, 0x4D, 0xBF)
+tb = table(s, MX, TOP + 2.85, 7.9, [1.75, 0.95, 0.95, 1.2, 1.2, 1.45], [
+    ["Model (design n*)", "VO", "VI", "BE", "BK", "J"],
+    ["802.11e default", "3,7,2", "7,15,2", "15,1023,3", "15,1023,7", ""],
+    ["saturated (10)", "7,15,2", "**1,7,2**", "31,1023,3", "**31,63,2**", "−142 → 5.1"],
+    ["Poisson (10)", "3,15,2", "**15,15,2**", "15,1023,**9**", "31,511,7", "−2166 → −111"],
+    ["MMPP (6)", "3,7,2", "7,15,2", "15,1023,**7**", "15,1023,7", "−174 → 14.9"],
+    ["realistic (10)", "3,7,2", "**15,15,2**", "31,1023,**8**", "31,1023,**5**", "−683 → 19.0"]],
+    size=12, head_size=11.5, row_h=0.31, hl=(4,), align_right=(5,),
+    col_colors=[None, AC_VO, AC_VI, AC_BE, AC_BK, None])
+caption(s, MX, TOP + 4.78, 7.9, "Each cell: CWmin, CWmax, AIFSN. **Bold** = the key change from the default. "
+        "* design n = first n where the default fails; the default holds 5 stations under MMPP, so its search "
+        "runs at 6.", size=10.5)
 rx, rw = MX + 8.1, CW - 8.1
 card(s, rx, TOP + 2.9, rw, 1.05, "1 · BE below BK", "BE AIFSN → 7–9: web bursts are what delay video.",
      kind="a", size=12.5)

@@ -277,7 +277,7 @@ The saturated four-AC run below is the bridge: it is Kong's experiment with four
 
 ![Default policy, load curves](assets/img/final/fin_loadcurve.png)
 
-*Default policy, n = 2…14, 5 seeds each; same mean rates (2.5 Mb/s per station) in every model.*
+*Default policy, n = 2…14, 5 seeds each; same mean rates (2.5 Mb/s per station) in every model. Dotted: QoS target; dashed: QoS capacity n\* of each model (MMPP 5, Poisson 8, application models 9).*
 
 **QoS capacity of the default policy:**
 

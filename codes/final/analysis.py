@@ -131,15 +131,22 @@ def loadcurve():
     fig, axs = plt.subplots(2, 3, figsize=(12, 6.2))
     curves(axs.flat, d, "traffic", TR_COL, TR_NAME)
     style(axs.flat)
-    axs[0, 0].legend(fontsize=8)
-    fig.suptitle("802.11e default EDCA under three non-saturated traffic models (dotted: QoS target)",
-                 fontsize=10.5, color=INK)
-    fig.tight_layout()
-    savefig(fig, "fin_loadcurve.png")
     rows = []
     for t, sub in d.groupby("traffic"):
         m = sub.groupby("n").mean(numeric_only=True).reset_index()
         rows.append({"traffic": t, "capacity": qos_capacity(m)})
+    # dashed vertical line at each model's QoS capacity n*, in the model's colour
+    for r in rows:
+        if r["capacity"] and r["capacity"] == r["capacity"]:
+            for a in axs.flat:
+                a.axvline(r["capacity"], color=TR_COL[r["traffic"]], ls="--", lw=1.3, alpha=0.9, zorder=1.8)
+            axs[0, 0].plot([], [], color=TR_COL[r["traffic"]], ls="--", lw=1.2,
+                           label=f"capacity {TR_NAME[r['traffic']]}: n* = {int(r['capacity'])}")
+    axs[0, 0].legend(fontsize=7.5)
+    fig.suptitle("802.11e default EDCA under three non-saturated traffic models "
+                 "(dotted: QoS target; dashed: QoS capacity n* per model)", fontsize=10.5, color=INK)
+    fig.tight_layout()
+    savefig(fig, "fin_loadcurve.png")
     pd.DataFrame(rows).to_csv(os.path.join(RES, "summary_capacity_default.csv"), index=False)
     print(pd.DataFrame(rows))
 
