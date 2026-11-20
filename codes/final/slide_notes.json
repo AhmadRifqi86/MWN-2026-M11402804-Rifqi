@@ -169,11 +169,13 @@
   "MESSAGE: a busy-hour model that only raises each user's rate, as my A1 did, underestimates the jam risk. Plan for the number of contenders."
  ],
  [
-  "Network: one BSS, uplink only, ideal channel, legacy 802.11a without aggregation, TXOP 0. No TCP, so web traffic does not slow down when delayed.",
-  "Traffic: synthetic models (Brady voice, 3GPP XR video, Pareto web), no real traces; every station has the same mix.",
-  "Search and statistics: the greedy search finds a local optimum; retry limit and window growth sigma were not searched; 5 seeds per load-curve point; BE has no QoS target, which is why the optima can push BE back.",
-  "Control analysis: gains, poles and the Bode plot are linear tools on a nonlinear network, valid only near one operating point; the Bode gain is the gain of the fundamental. One controller design, not tuned. Jam counts rest on 10 to 20 runs.",
-  "What should carry over to 802.11ax: the direction of the findings, not the exact station counts."
+  "Pick the limitations that matter most: one BSS, uplink only, ideal channel; no TCP; a local search with 5 seeds per point; one controller design, not tuned.",
+  "WHY EVERYTHING BREAKS NEAR 12 STATIONS: it is a capacity limit, not a magic number. Each station offers about 2.5 Mb/s. 802.11a at 54 Mb/s delivers only about 23 Mb/s of useful data, because every packet also pays AIFS, backoff, preamble, SIFS and the ACK. So the channel is full at about 9 to 10 stations; at 12 it is asked for about 30 Mb/s, roughly 30 % more than it can carry, and the queues can only grow.",
+  "The breaking point in stations is capacity divided by load per station. A faster PHY or lighter stations move it to 20 or more stations.",
+  "WHAT SHOULD CARRY OVER, because it comes from queueing, not from these numbers: timing matters more than the mean; the QoS curve bends near capacity so busy moments cost more than quiet ones give back; a saturation-tuned set is tuned for the wrong thing when queues are mostly empty; a day is quasi-static, even more so with a faster PHY; margin at the peak beats a fast controller.",
+  "WHAT IS NOT SHOWN for larger networks: the station counts 5, 8, 9; the corner frequencies; the best knob values, since the ideal contention window grows with the number of contenders (Bianchi); and the jam threshold. Slide 23 showed the jam depends on how many stations compete, so many light stations may jam sooner at the same load. That was not tested; the sweep stops at 14 stations.",
+  "To claim more: keep the total load, split it over more and lighter stations (for example half the rate, up to about 28 stations), possibly on 802.11ax with aggregation, and rerun the load curves, the cross-evaluation and the compressed day.",
+  "If asked: the breaking point is where the offered load exceeds what 802.11a can carry; the mechanisms carry over, the station counts and best knob values do not, and the number of competing stations matters on its own."
  ],
  [
   "Tell it as four steps.",

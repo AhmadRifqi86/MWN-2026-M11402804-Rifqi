@@ -598,7 +598,9 @@ card(s, rx, TOP + 4.05, rw, 1.15, "2 · Sign flip", "A smaller VI window: best m
 # ================================================================ 15 cross-eval
 s = slide(15)
 header(s, 15, "Results · cross-evaluation", "The answer: no. The saturation optimum is the worst set")
-picture(s, F("fin_crosseval.png"), MX, TOP, 7.9, BOT - TOP)
+picture(s, F("fin_crosseval.png"), MX, TOP, 7.9, BOT - TOP - 0.62)
+rect(s, MX, BOT - 0.55, 7.9, 0.55, fill=CARD, radius=0.08)
+caption(s, MX + 0.15, BOT - 0.49, 7.6, "**Each line = one fixed EDCA set:** the 802.11e default, or an optimum from the previous slide's table (searched under one traffic model). **Each column = the traffic it is tested under.**", size=11)
 rx, rw = MX + 8.1, CW - 8.1
 table(s, rx, TOP, rw, [1.6, 1.0, 0.85, 0.75], [
     ["QoS capacity n*", "Poisson", "MMPP", "Real."],
@@ -720,19 +722,14 @@ card(s, rx, TOP + 3.9, rw, 1.3, "So", "A busy-hour model that only raises each u
 
 # ================================================================ 22 limitations
 s = slide(22)
-header(s, 22, "Limitations", "What this does not cover")
+header(s, 22, "Limitations", "What this does not cover, and how far it scales")
 cw2 = (CW - 0.3) / 2
-for i, (h, t) in enumerate([
-        ("Network", "One BSS, uplink only, ideal channel. Legacy 802.11a without aggregation, TXOP 0. No TCP, so web "
-         "traffic does not slow down under delay."),
-        ("Traffic", "Synthetic models (Brady, 3GPP XR, Pareto web), no traces. Every station has the same traffic mix."),
-        ("Search and statistics", "Greedy search finds a local optimum; retry limit and σ not searched. 5 seeds per "
-         "load-curve point. BE has no QoS target."),
-        ("Control analysis", "Linear tools on a nonlinear network describe it only near one load. One controller "
-         "design, not tuned. Jam counts rest on 10–20 runs.")]):
-    card(s, MX + (i % 2) * (cw2 + 0.3), TOP + (i // 2) * 1.95, cw2, 1.75, h, t, size=15)
-card(s, MX, TOP + 4.1, CW, 0.9, "", "The **direction** of the findings should carry over to 802.11ax; the station "
-     "counts will not.", kind="a", size=16, anchor=MSO_ANCHOR.MIDDLE)
+for i, (h, t) in enumerate([('Network', 'One BSS, uplink only, ideal channel. Legacy 802.11a without aggregation, TXOP 0. No TCP, so web traffic does not slow down under delay.'), ('Traffic', 'Synthetic models (Brady, 3GPP XR, Pareto web), no traces. Every station has the same traffic mix.'), ('Search and statistics', 'Greedy search finds a local optimum; retry limit and σ not searched. 5 seeds per load-curve point. BE has no QoS target.'), ('Control analysis', 'Linear tools on a nonlinear network describe it only near one load. One controller design, not tuned. Jam counts rest on 10–20 runs.')]):
+    card(s, MX + (i % 2) * (cw2 + 0.3), TOP + (i // 2) * 1.32, cw2, 1.2, h, t, size=12.5)
+_, tf = textbox(s, MX, TOP + 2.68, CW, 0.3)
+run(para(tf, first=True, space_after=0), "SCALING TO MORE STATIONS", 10.5, FAINT, bold=True, font=MONO, spacing=1.4)
+for i, (h, t, k) in enumerate([('Why it breaks near 12 stations', 'Each station offers **≈ 2.5 Mb/s**; 802.11a without aggregation delivers **≈ 23 Mb/s**. The channel is full at ≈ 9–10 stations; at 12 the load is ~30 % above capacity. Breaking point = capacity ÷ load per station.', 'a'), ('Should carry over', 'Timing matters more than the mean load; the QoS curve bends near capacity; saturation-tuned sets misfit real traffic; a day is quasi-static; margin at the peak beats a fast controller.', 'g'), ('Not shown for larger networks', 'Station counts (5 / 8 / 9), corners, best knob values (the ideal CW grows with contenders) and the jam threshold. More, lighter stations may jam sooner: needs runs at lower rate per station or on 802.11ax.', 'p')]):
+    card(s, MX + i * (cw3 + 0.2), TOP + 3.0, cw3, 2.2, h, t, kind=k, size=12.5)
 
 # ================================================================ 23 conclusion
 s = slide(23)
