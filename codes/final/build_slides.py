@@ -540,6 +540,40 @@ s = slide(11)
 header(s, 11, "ns-3 setup", "One scenario file, Python around it, ≈ 3,500 runs")
 picture(s, SF("flow.png"), MX, TOP, CW, BOT - TOP)
 
+# ================================================================ 11b system + traffic at a glance
+s = slide(12)
+header(s, 12, "Recap · system and traffic model", "System and traffic model at a glance, before the results")
+(lx, lw), (rx, rw) = two_col(left=0.44)
+tb = table(s, lx, TOP, lw, [1.25, 3.75], [
+    ["System model", ""],
+    ["Topology", "1 AP + n stations on a 5 m circle, uplink, ideal channel (no errors, no hidden nodes)"],
+    ["Station", "4 EDCA queues: **VO, VI, BE, BK**, one flow each"],
+    ["PHY", "802.11a: 54 Mb/s data, 24 Mb/s control, basic access"],
+    ["MAC", "EDCA θ = CWmin, CWmax, AIFSN per AC (**12 knobs**); TXOP 0, retry 7"],
+    ["Load", "n = 2–14 stations, or time-varying n(t) / λ(t)"],
+    ["QoS targets", "VO 95th ≤ 20 ms, ≤ 1 % late · VI ≥ 99 % frames ≤ 10 ms · BK ≥ 95 % delivered"],
+    ["Output", "per-AC delay, loss, VI on time → **QoS capacity n∗**"]],
+    size=12, head_size=12, row_h=0.6)
+tb.cell(0, 0).merge(tb.cell(0, 1))
+table(s, rx, TOP, rw, [0.6, 2.4, 2.3, 1.0], [
+    ["AC", "Traffic (per station)", "Message size", "Rate"],
+    ["**VO**", "G.711 voice", "172 B talk / 22 B silence", "30 kb/s"],
+    ["**VI**", "XR video, 60 fps (3GPP)", "≈ 3125 B → 2–4 packets", "1.5 Mb/s"],
+    ["**BE**", "web objects", "Pareto, mean ≈ 10 kB", "0.5 Mb/s"],
+    ["**BK**", "background", "uniform 200–1400 B", "0.5 Mb/s"]],
+    size=12, head_size=12, row_h=0.36, align_right=(3,))
+table(s, rx, TOP + 2.0, rw, [1.5, 4.8], [
+    ["Arrival model", "When messages arrive"],
+    ["Saturated", "queues always full (the papers' assumption)"],
+    ["Poisson", "random times, constant rate"],
+    ["MMPP", "bursty: ON 0.1 s at 3.08× the mean, OFF 0.3 s at 0.31×"],
+    ["Realistic", "per app: talkspurts, 60 fps frames, Pareto ON/OFF, CBR"],
+    ["n(t) · λ(t)", "load over a day: more users · busier users"]],
+    size=12, head_size=12, row_h=0.36)
+card(s, rx, TOP + 4.3, rw, 0.9, "",
+     "Same sizes and mean rates (**≈ 2.5 Mb/s per station**) in every model: "
+     "**only the arrival timing differs**.", kind="a", size=13, anchor=MSO_ANCHOR.MIDDLE)
+
 # ================================================================ 12 bridge
 s = slide(12)
 header(s, 12, "Results · baseline bridge", "Kong's lesson still holds with 4 ACs on 802.11a")

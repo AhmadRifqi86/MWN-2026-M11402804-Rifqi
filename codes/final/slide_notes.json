@@ -65,6 +65,15 @@
   "Everything reproduces with run_all.sh in about 5–6 hours."
  ],
  [
+  "A one-slide recap before the results, so the audience has the whole setup in view.",
+  "Left, the system: one AP and n stations on a 5 m circle, uplink only, ideal channel. Every station has four EDCA queues, VO, VI, BE, BK. 802.11a at 54 Mb/s, no RTS/CTS, TXOP 0, retry 7.",
+  "The knobs: CWmin, CWmax and AIFSN for each AC, 12 in total. The load is the number of stations, from 2 to 14, or a time-varying n(t) or λ(t).",
+  "The QoS targets: voice 95th-percentile delay at most 20 ms and at most 1 % late; video at least 99 % of frames within 10 ms; background at least 95 % delivered. The headline number is QoS capacity n*, the largest n with every target met.",
+  "Right, the traffic: each station runs voice, XR video, web and background, about 2.5 Mb/s in total, with variable packet lengths.",
+  "Only the arrival timing changes between models: saturated as in the papers, Poisson, bursty MMPP, and realistic per-application models. n(t) and λ(t) change the load over a day.",
+  "Key sentence: same sizes and same mean rate everywhere, so any difference in the results comes from arrival timing alone."
+ ],
+ [
   "PURPOSE: before changing the traffic, check that the A4 baseline lesson still holds in the new network (4 ACs, 802.11a). Traffic here is still saturated: every queue always has packets.",
   "Panel (a), throughput per AC: VO and VI take almost all successful transmissions. BE falls from 0.49 to 0.08 Mb/s, BK gets about 2 kb/s at n = 2 and nothing measurable from n = 4. That is Kong's lesson: strict priority starves the low classes under heavy load.",
   "Panel (a), dashed total: total throughput collapses from 14.4 to 5.3 Mb/s as n goes from 2 to 10. VO's window of 3 to 7 and VI's of 7 to 15 are far too small for 20 or more always-full queues, so collisions eat the airtime. Priority does not only redistribute throughput, it wastes it.",
