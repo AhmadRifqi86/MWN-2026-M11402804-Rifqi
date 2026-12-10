@@ -29,7 +29,7 @@ TS_C = os.environ.get("MMEDCA_TS_CONTAINER", "/work/final/ts")
 TS_H = os.path.expanduser(os.environ.get("MMEDCA_TS_HOST", "~/ns3-work/final/ts"))
 TRAFFIC = ["sat", "poisson", "mmpp", "real"]
 NS = list(range(2, 15))
-SEEDS5 = [1, 2, 3, 4, 5]
+SEEDS = list(range(1, int(os.environ.get("MMEDCA_SEEDS", "100")) + 1))  # every evaluation
 SIM = 23  # 20 s statistics window
 
 
@@ -51,13 +51,13 @@ def policies():
 
 def loadcurve():
     args = [dict(traffic=t, nSta=n, seed=s, simTime=SIM) for t in TRAFFIC for n in NS
-            for s in SEEDS5]
+            for s in SEEDS]
     save(run_many(args, os.path.join(CACHE, "loadcurve.csv")), "loadcurve.csv")
 
 
 def ablation():
     args = [dict(traffic=t, nSta=n, seed=s, simTime=SIM, fixedSize=f) for t in ["poisson", "real"]
-            for n in NS for s in SEEDS5 for f in (0, 1)]
+            for n in NS for s in SEEDS for f in (0, 1)]
     save(run_many(args, os.path.join(CACHE, "ablation.csv")), "ablation.csv")
 
 
@@ -67,7 +67,7 @@ def crosseval():
     for name, p in pol.items():
         for t in ["poisson", "mmpp", "real", "sat"]:
             for n in ([4, 8, 12] if t == "sat" else [4, 6, 7, 8, 9, 10, 11, 12]):
-                for s in SEEDS5:
+                for s in SEEDS:
                     args.append(dict(traffic=t, nSta=n, seed=s, simTime=SIM, edca=p, tag=name))
     save(run_many(args, os.path.join(CACHE, "crosseval.csv")), "crosseval.csv")
 
@@ -84,7 +84,7 @@ def step():
     # up-steps from 4 stations to several operating points, and the matching down-steps
     args = []
     for lo, hi in [(4, 6), (4, 8), (4, 9), (4, 10), (8, 4), (10, 4)]:
-        for s in range(1, 31):
+        for s in SEEDS:
             args.append(dict(traffic="poisson", nSta=max(lo, hi), nProfile="step", nLow=lo,
                              nHigh=hi, stepAt=8, warmup=3, simTime=12, binMs=5, seed=s,
                              tag=f"step{lo}-{hi}"))
@@ -96,7 +96,7 @@ def sine():
     for per in [0.05, 0.1, 0.2, 0.5, 1, 2, 5]:
         dur = max(10.0, 6 * per)
         bin_ms = max(2.0, per * 1000 / 50)
-        for s in range(1, 11):
+        for s in SEEDS:
             args.append(dict(traffic="poisson", nSta=9, nProfile="sine", nLow=4, nHigh=9,
                              period=per, warmup=3, simTime=3 + dur, binMs=bin_ms, seed=s,
                              tag=f"sine{per}"))
@@ -116,10 +116,7 @@ def day():
                                     ctlThreshold=0.6)
     args = []
     for name, extra in runs.items():
-        # 20 seeds for the policies that decide the peak (collapse is a rare, random event)
-        seeds = range(1, 21) if name in ("opt_poisson", "opt_real", "controller",
-                                         "controller_p") else SEEDS5
-        for s in seeds:
+        for s in SEEDS:
             a = dict(traffic="real", nSta=12, nProfile="sine", nLow=2, nHigh=12, period=120,
                      warmup=3, simTime=123, binMs=500, seed=s, tag=name, **extra)
             if name.startswith("controller"):
@@ -135,7 +132,7 @@ def ratecurve():
     args = [dict(traffic=t, nSta=12, rate=round(k / 12, 6), seed=s, simTime=SIM, edca=pol[p],
                  tag=p)
             for p in ("default", "opt_poisson") for t in ("poisson", "real")
-            for k in range(2, 13) for s in SEEDS5]
+            for k in range(2, 13) for s in SEEDS]
     save(run_many(args, os.path.join(CACHE, "ratecurve.csv")), "ratecurve.csv")
 
 
@@ -157,7 +154,7 @@ def rateday():
         for name, extra in runs.items():
             if v == "n7" and name not in ("default", "opt_poisson"):
                 continue
-            for s in range(1, 11):
+            for s in SEEDS:
                 a = dict(traffic="real", rateProfile="sine", period=120, warmup=3, simTime=123,
                          binMs=500, seed=s, tag=f"{v}_{name}", **va, **extra)
                 if name.startswith("controller"):

@@ -362,7 +362,7 @@ def step():
               title="(a) step n 4→9: normalized delay per AC (100 ms avg)")
     ax[0].legend(fontsize=8)
     ax[1].set(xlim=(-1, 3.5), xlabel="time after the step [s]", ylabel="mean delay, all ACs [ms]",
-              yscale="log", title="(b) up- and down-steps (30 seeds)")
+              yscale="log", title=f"(b) up- and down-steps ({k} seeds)")
     ax[1].legend(fontsize=7.5, ncol=2)
     up = s[s.step.str.split("->").map(lambda x: int(x[1]) > int(x[0]))]
     dn = s[~s.index.isin(up.index)]
@@ -469,7 +469,7 @@ def sine():
     print("measured -3 dB corners [rad/s]:", {k: round(v, 2) for k, v in wc.items()})
     ax[0].legend(fontsize=7.5, loc="lower left", bbox_to_anchor=(0.12, 0.0))
     fig.suptitle("Frequency response to a sinusoidal number of stations, n(t) = 4…9, Poisson traffic, "
-                 "10 seeds per period", fontsize=10, color=INK)
+                 f"{k} seeds per period", fontsize=10, color=INK)
     fig.tight_layout()
     savefig(fig, "fin_bode.png")
 
@@ -642,7 +642,7 @@ def sinetime():
     ax[0, 0].set_ylabel("stations n(t)")
     ax[1, 0].set_ylabel("VI delay [ms]")
     ax[2, 0].set_ylabel("BK delay [ms]")
-    fig.suptitle("Same 4 ↔ 9 swing at two speeds (Poisson, default EDCA, 10 seeds, folded over all periods)",
+    fig.suptitle(f"Same 4 ↔ 9 swing at two speeds (Poisson, default EDCA, {len(files)} seeds, folded over all periods)",
                  fontsize=10.5, color=INK)
     from matplotlib.lines import Line2D
     fig.legend([Line2D([], [], color=MUTED, ls="--", lw=1.3), Line2D([], [], color=AC_COL["VI"], lw=1.8),
