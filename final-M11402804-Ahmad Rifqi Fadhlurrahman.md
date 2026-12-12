@@ -587,3 +587,15 @@ At r = 1 the output is byte-identical to the n-only runs, so all earlier results
 15. ITU-T Rec. G.114, "One-way transmission time," 2003.
 16. ITU-T Recommendation G.711, "Pulse code modulation (PCM) of voice frequencies," 1988.
 17. 3GPP TS 26.093, "Mandatory speech codec speech processing functions; AMR speech codec; Source controlled rate operation" (SID update every 8 frames = 160 ms).
+
+---
+
+## Link to submission files
+
+- **Presentation:** [final-M11402804-AhmadRifqi.pptx](assets/ppt/final-M11402804-AhmadRifqi.pptx)
+- **Recordings:** [Presentation recordings](https://drive.google.com/file/d/1J8E4JPbwT0wpJHatzJwcpfIwD2qo4WSe/view?usp=sharing)
+- **Rehearsal:** PowerPoint Speaker Coach, 26 slides in 8:59 at 118 words/min.
+
+![Rehearsal report 1](assets/img/rehearse/final-rehearse-pic1.png)
+
+![Rehearsal report 2](assets/img/rehearse/final-rehearse-pic2.png)
