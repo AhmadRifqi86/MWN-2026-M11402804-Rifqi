@@ -473,11 +473,14 @@ for i, (h, t, k) in enumerate([
 # ================================================================ 7c realistic per-AC models
 s = slide(8)
 header(s, 8, "Modification · realistic traffic per AC", "The realistic model: each AC behaves like its real application")
-picture(s, SF("app_traffic.png"), MX, TOP - 0.05, 7.55, 3.75)
-card(s, MX, TOP + 3.85, 7.55, 1.35, "Why per-application models",
-     "Each AC gets the arrival pattern of the application it carries: **periodic** (VO, VI, BK) or "
-     "**heavy-tailed** (BE). Message sizes and mean rates are the same as in the Poisson and MMPP runs, "
-     "so only the timing differs.", kind="a", size=12.5)
+picture(s, SF("app_traffic.png"), MX, TOP - 0.05, 7.55, 3.3)
+table(s, MX, TOP + 3.35, 7.55, [0.6, 3.2, 3.75], [
+    ["AC", "From a spec / measurement", "Own choice or deviation"],
+    ["**VO**", "G.711 20 ms frames; Brady talk/silence", "SID interval from AMR; no IP/UDP header"],
+    ["**VI**", "3GPP TR 38.838: frame size and jitter", "rate 1.5 Mb/s (3GPP: 30–60 Mb/s)"],
+    ["**BE**", "Crovella & Bestavros: Pareto shapes", "ON/OFF times, size range, rate"],
+    ["**BK**", "—", "CBR: no standard background model"]],
+    size=10.5, head_size=10, row_h=0.33)
 rx, rw = MX + 7.75, CW - 7.75
 for i, (h, t) in enumerate([
         ("VO · talkspurts (Brady 1969)", "Talk ~1.0 s, silence ~1.35 s (exponential): 43 % talking. G.711 "
