@@ -6,7 +6,7 @@
 #   (ns3lab is built from codes/a2/Dockerfile; ns-3.48 at commit d2add90b4 in ~/ns3-work/ns-3-dev)
 #
 # Usage, from the repository root:  bash codes/final/run_all.sh [jobs]
-# About 3,500 runs; roughly 5-6 hours with 16 parallel runs.
+# About 32,800 runs (100 seeds per evaluation point); roughly 45 hours with 18 parallel runs.
 set -euo pipefail
 JOBS=${1:-16}
 HERE=$(cd "$(dirname "$0")" && pwd)

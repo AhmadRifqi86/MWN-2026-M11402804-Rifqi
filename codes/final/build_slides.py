@@ -319,7 +319,7 @@ _, tf = textbox(s, MX + 0.2, 5.75, CW - 0.4, 1.3)
 for i, (k, v) in enumerate([
         ("Student   ", "M11402804 · Ahmad Rifqi Fadhlurrahman · Advanced path: 802.11e EDCA"),
         ("Baseline  ", "A4: Kong et al. (JSAC 2004) and Xiao (TWC 2005) reproduced in ns-3.48"),
-        ("Tool      ", "ns-3.48 (d2add90b4), mm-edca.cc, ≈ 3,500 runs")]):
+        ("Tool      ", "ns-3.48 (d2add90b4), mm-edca.cc, ≈ 32,800 runs")]):
     p = para(tf, first=(i == 0), space_after=5)
     run(p, k.upper(), 11.5, FAINT, bold=True, font=MONO, spacing=1.2)
     run(p, v, 13.5, INK)
@@ -537,7 +537,7 @@ for i, (h, t, k) in enumerate([
 
 # ================================================================ 11 setup
 s = slide(11)
-header(s, 11, "ns-3 setup", "One scenario file, Python around it, ≈ 3,500 runs")
+header(s, 11, "ns-3 setup", "One scenario file, Python around it, ≈ 32,800 runs (100 seeds per point)")
 picture(s, SF("flow.png"), MX, TOP, CW, BOT - TOP)
 
 # ================================================================ 11b system + traffic at a glance
@@ -586,14 +586,14 @@ bullets(s, rx, 6.35, rw, 0.8, ["**Total throughput collapses** 14.4 → 5.3 Mb/s
 
 # ================================================================ 13 load curves
 s = slide(13)
-header(s, 13, "Results · traffic models", "Same mean load, but QoS capacity ranges from 5 to 9 stations")
+header(s, 13, "Results · traffic models", "Same mean load, but QoS capacity ranges from 5 to 8 stations")
 picture(s, F("fin_loadcurve.png"), MX, TOP, 8.2, BOT - TOP)
 rx, rw = MX + 8.4, CW - 8.4
 table(s, rx, TOP, rw, [2.6, 0.8], [["Default EDCA", "n*"], ["MMPP (bursty)", "!!5!!"], ["Poisson", "8"],
-                                    ["Realistic", "9"]], size=13, row_h=0.36, align_right=(1,))
-bullets(s, rx, TOP + 1.6, rw, 0.4, ["**Video fails first**, every time."], size=13)
+                                    ["Realistic", "8"]], size=13, row_h=0.36, align_right=(1,))
+bullets(s, rx, TOP + 1.6, rw, 0.4, ["**Video fails first** (realistic: BK)."], size=13)
 card(s, rx, TOP + 2.05, rw, 1.15, "Packet length?",
-     "Fixed vs variable length changes capacity by ≤ 1 station. **Timing matters, not size.**", kind="a", size=12.5)
+     "Fixed vs variable length does not change capacity. **Timing matters, not size.**", kind="a", size=12.5)
 rect(s, rx, TOP + 3.35, rw, BOT - TOP - 3.35, fill=CARD2, line=HAIR, radius=0.05)
 _, tf = textbox(s, rx + 0.18, TOP + 3.47, rw - 0.36, 0.3)
 run(para(tf, first=True, space_after=0), "TWO PANEL METRICS", 10.5, ACCENT, bold=True, font=MONO, spacing=1.4)
@@ -638,14 +638,14 @@ caption(s, MX + 0.15, BOT - 0.49, 7.6, "**Each line = one fixed EDCA set:** the 
 rx, rw = MX + 8.1, CW - 8.1
 table(s, rx, TOP, rw, [1.6, 1.0, 0.85, 0.75], [
     ["QoS capacity n*", "Poisson", "MMPP", "Real."],
-    ["802.11e default", "8", "5", "9"],
-    ["saturation-opt.", "!!6!!", "!!< 4!!", "!!7!!"],
+    ["802.11e default", "8", "5", "8"],
+    ["saturation-opt.", "!!6!!", "!!4!!", "!!7!!"],
     ["Poisson-opt.", "++9++", "++6++", "++10++"],
     ["MMPP-opt.", "8", "6", "9"],
     ["realistic-opt.", "8", "6", "10"]], size=12.5, head_size=11, row_h=0.38, hl=(2,), align_right=(1, 2, 3))
 bullets(s, rx, TOP + 2.5, rw, 2.7, [
-    "Saturation-opt. loses 2 stations vs the default and is the only set that breaks the **voice** target.",
-    "**Price paid by BE:** its delay is 1.2–2.8× the default's.",
+    "Saturation-opt. loses 1–2 stations vs the default and is the only set that breaks the **voice** target.",
+    "**Price paid by BE:** its delay is 1.2–2.6× the default's.",
     "Goodput differs < 1 Mb/s: what changes is **who** waits."], size=13.5)
 
 # ================================================================ 16 primer
@@ -693,7 +693,7 @@ for i, (h, t, k) in enumerate([
         ("Slow vs fast region", "**Slow (green):** 0 dB = ×1, the delay follows the load fully, no lag. "
          "**Fast (grey):** queues can't fill and drain in time: the swing is **damped** (−6 dB = half), delay "
          "stays near its average.", "a"),
-        ("So", "A day is **tens of thousands of times slower** than the slowest corner (BK, ≈ 2.3 s period): "
+        ("So", "A day is **tens of thousands of times slower** than the slowest corner (BK, ≈ 4 s period): "
          "always in the slow region. Time of day needs no fast controller.", "g")]):
     card(s, MX + i * (cw3 + 0.2), 5.35, cw3, 1.8, h, t, kind=k, size=12)
 
@@ -702,7 +702,7 @@ s = slide(0)
 header(s, 0, "Part 2 · question 3, in time", "What “keeping up” looks like: the same 4 ↔ 9 swing, slow vs fast")
 picture(s, F("fin_bode_time.png"), MX, TOP, 8.3, BOT - TOP)
 rx, rw = MX + 8.5, CW - 8.5
-for i, (h, t, k) in enumerate([('Slow · 5 s swing', 'Both delays sit on the dashed steady-state line. **VI follows at once**; BK follows about **0.3 s late** and still reaches its full level. The network **keeps up**.', 'g'), ('Fast · 0.05 s swing', "Same swing, but queues can't fill or drain in 25 ms. VI moves only **0.8–1.6 ms** (not 0.75–2.2), BK stays at **2–6 ms** (not 0–75): **damped** toward the average.", 'a'), ('But damped ≠ harmless', 'Only the **mean** is smoothed. Packets that arrive in the 9-station moments still wait longer, so deadlines feel every burst. Next: why bursts cost capacity.', 'p')]):
+for i, (h, t, k) in enumerate([('Slow · 5 s swing', 'Both delays sit on the dashed steady-state line. **VI follows at once**; BK follows about **0.3 s late** and still reaches nearly its full level. The network **keeps up**.', 'g'), ('Fast · 0.05 s swing', "Same swing, but queues can't fill or drain in 25 ms. VI moves only **0.8–1.6 ms** (not 0.75–2.2), BK stays at **2–5 ms** (not 0–75): **damped** toward the average.", 'a'), ('But damped ≠ harmless', 'Only the **mean** is smoothed. Packets that arrive in the 9-station moments still wait longer, so deadlines feel every burst. Next: why bursts cost capacity.', 'p')]):
     card(s, rx, TOP + i * 1.75, rw, 1.65, h, t, kind=k, size=11.5)
 
 # ================================================================ 19 Jensen
@@ -714,7 +714,7 @@ for i, (h, t, k) in enumerate([
         ("The idea", "MMPP spends 75 % of the time quiet and 25 % at 3× the load. Near capacity the late-frame "
          "curve bends up, so the busy 25 % hurts far more than the quiet 75 % helps.", "n"),
         ("The prediction (right)", "Average the Poisson curve over the ON and OFF loads. It predicts MMPP's video "
-         "result **within 1–2 points**, with no extra simulation.", "a"),
+         "result **within 2–3 points**, with no extra simulation.", "a"),
         ("So", "The drop from 8 (Poisson) to 5 stations (MMPP) is explained by the bend. Voice and video react "
          "faster than a burst, so they feel every burst.", "g")]):
     card(s, MX + i * (cw3 + 0.2), 5.4, cw3, 1.7, h, t, kind=k, size=12.5)
@@ -724,16 +724,16 @@ s = slide(20)
 header(s, 20, "Part 2 · a compressed day", "At rush hour the network can jam, and stays jammed until load drops")
 picture(s, F("fin_day.png"), MX, TOP, 7.4, BOT - TOP)
 rx, rw = MX + 7.6, CW - 7.6
-table(s, rx, TOP, rw, [2.6, 1.2, 1.2], [
+table(s, rx, TOP, rw, [2.45, 1.45, 1.1], [
     ["Policy", "Runs jammed", "Video on time"],
-    ["802.11e default", "!!5 / 5!!", "63 %"],
-    ["saturation-opt.", "!!5 / 5!!", "39 %"],
-    ["realistic-opt.", "9 / 20", "89 %"],
-    ["**Poisson-opt.**", "++2 / 20++", "++97 %++"],
-    ["switching ctl (default ↔ Poisson-opt.)", "4 / 20", "94 %"]],
+    ["802.11e default", "!!100 / 100!!", "63 %"],
+    ["saturation-opt.", "!!100 / 100!!", "39 %"],
+    ["realistic-opt.", "49 / 100", "89 %"],
+    ["**Poisson-opt.**", "++12 / 100++", "++97 %++"],
+    ["switch default ↔ Poisson-opt.", "11 / 100", "97 %"]],
     size=12, head_size=11, row_h=0.38, hl=(4,), align_right=(1, 2))
 card(s, rx, TOP + 2.45, rw, 1.45, "Like a traffic jam", "Near 11–12 users a run can tip into a jam at a random "
-     "moment. Full queues keep contention high, so it only clears when users leave.", kind="p", size=12)
+     "moment. Full queues keep contention high, so it only clears when users leave. (100 runs per set.)", kind="p", size=12)
 card(s, rx, TOP + 4.0, rw, 1.2, "So", "The best set is the one with the most room at the peak. Switching sets "
      "adds nothing: it switches long before the peak.", kind="g", size=12)
 
@@ -741,16 +741,16 @@ card(s, rx, TOP + 4.0, rw, 1.2, "So", "The best set is the one with the most roo
 s = slide(21)
 header(s, 21, "Part 2 · more users or busier users?", "What jams the network is how many users compete, not just the load")
 picture(s, F("fin_rateday.png"), MX, TOP, 7.4, BOT - TOP)
-table(s, rx, TOP, rw, [3.6, 1.2], [
+table(s, rx, TOP, rw, [3.3, 1.5], [
     ["Default EDCA, same peak load", "Jammed"],
-    ["12 users at the peak, n(t)", "!!5 / 5!!"],
-    ["12 users, each busier, λ(t)", "!!10 / 10!!"],
-    ["**7 users, each busier, λ(t)**", "++0 / 10++"]], size=12.5, head_size=11, row_h=0.4, hl=(3,),
+    ["12 users at the peak, n(t)", "!!100 / 100!!"],
+    ["12 users, each busier, λ(t)", "!!100 / 100!!"],
+    ["**7 users, each busier, λ(t)**", "++0 / 100++"]], size=12.5, head_size=11, row_h=0.4, hl=(3,),
       align_right=(1,))
 bullets(s, rx, TOP + 1.85, rw, 2.0, [
     "Below capacity, more users and busier users give the **same QoS**.",
-    "At the peak, **12 light users jam; 7 heavy users never do** (p ≈ 10^^−5^^).",
-    "The Poisson-optimal set doesn't jam in any of these."], size=13)
+    "At the peak, **12 light users jam; 7 heavy users never do** (p < 10^^−50^^).",
+    "The Poisson-optimal set rarely jams: 0–12 of 100 runs."], size=13)
 card(s, rx, TOP + 3.9, rw, 1.3, "So", "A busy-hour model that only raises each user's rate, as my A1 did, "
      "**underestimates** the jam risk.", kind="p", size=13)
 
@@ -758,11 +758,11 @@ card(s, rx, TOP + 3.9, rw, 1.3, "So", "A busy-hour model that only raises each u
 s = slide(22)
 header(s, 22, "Limitations", "What this does not cover, and how far it scales")
 cw2 = (CW - 0.3) / 2
-for i, (h, t) in enumerate([('Network', 'One BSS, uplink only, ideal channel. Legacy 802.11a without aggregation, TXOP 0. No TCP, so web traffic does not slow down under delay.'), ('Traffic', 'Synthetic models (Brady, 3GPP XR, Pareto web), no traces. Every station has the same traffic mix.'), ('Search and statistics', 'Greedy search finds a local optimum; retry limit and σ not searched. 5 seeds per load-curve point. BE has no QoS target.'), ('Control analysis', 'Linear tools on a nonlinear network describe it only near one load. One controller design, not tuned. Jam counts rest on 10–20 runs.')]):
+for i, (h, t) in enumerate([('Network', 'One BSS, uplink only, ideal channel. Legacy 802.11a without aggregation, TXOP 0. No TCP, so web traffic does not slow down under delay.'), ('Traffic', 'Synthetic models (Brady, 3GPP XR, Pareto web), no traces. Every station has the same traffic mix.'), ('Search and statistics', 'Greedy search finds a local optimum; retry limit and σ not searched; search on 3 seeds, evaluation on 100. BE has no QoS target.'), ('Control analysis', 'Linear tools on a nonlinear network describe it only near one load. One controller design, not tuned. Jam counts: 100 runs per policy.')]):
     card(s, MX + (i % 2) * (cw2 + 0.3), TOP + (i // 2) * 1.32, cw2, 1.2, h, t, size=12.5)
 _, tf = textbox(s, MX, TOP + 2.68, CW, 0.3)
 run(para(tf, first=True, space_after=0), "SCALING TO MORE STATIONS", 10.5, FAINT, bold=True, font=MONO, spacing=1.4)
-for i, (h, t, k) in enumerate([('Why it breaks near 12 stations', 'Each station offers **≈ 2.5 Mb/s**; 802.11a without aggregation delivers **≈ 23 Mb/s**. The channel is full at ≈ 9–10 stations; at 12 the load is ~30 % above capacity. Breaking point = capacity ÷ load per station.', 'a'), ('Should carry over', 'Timing matters more than the mean load; the QoS curve bends near capacity; saturation-tuned sets misfit real traffic; a day is quasi-static; margin at the peak beats a fast controller.', 'g'), ('Not shown for larger networks', 'Station counts (5 / 8 / 9), corners, best knob values (the ideal CW grows with contenders) and the jam threshold. More, lighter stations may jam sooner: needs runs at lower rate per station or on 802.11ax.', 'p')]):
+for i, (h, t, k) in enumerate([('Why it breaks near 12 stations', 'Each station offers **≈ 2.5 Mb/s**; 802.11a without aggregation delivers **≈ 23 Mb/s**. The channel is full at ≈ 9–10 stations; at 12 the load is ~30 % above capacity. Breaking point = capacity ÷ load per station.', 'a'), ('Should carry over', 'Timing matters more than the mean load; the QoS curve bends near capacity; saturation-tuned sets misfit real traffic; a day is quasi-static; margin at the peak beats a fast controller.', 'g'), ('Not shown for larger networks', 'Station counts (5 / 8 / 8), corners, best knob values (the ideal CW grows with contenders) and the jam threshold. More, lighter stations may jam sooner: needs runs at lower rate per station or on 802.11ax.', 'p')]):
     card(s, MX + i * (cw3 + 0.2), TOP + 3.0, cw3, 2.2, h, t, kind=k, size=12.5)
 
 # ================================================================ 23 conclusion
@@ -770,7 +770,7 @@ s = slide(23)
 header(s, 23, "Conclusion", "The story in four steps")
 for i, (h, t, k) in enumerate([
         ("1 · The question", "The EDCA set tuned for saturated traffic is the **worst** of five under realistic "
-         "traffic: 2 stations fewer than the default, and it breaks voice.", "p"),
+         "traffic: 1–2 stations fewer than the default, and it breaks voice.", "p"),
         ("2 · Why", "What decides it is **when** traffic arrives and how each class behaves, not packet size. "
          "Fix: put BE below BK and widen VI's window.", "a"),
         ("3 · Over the day", "Load changes slowly, so the network is always settled (quasi-static). A fixed set "
@@ -782,11 +782,11 @@ _, tf = textbox(s, MX, TOP + 2.95, CW, 0.3)
 run(para(tf, first=True, space_after=0), "THREE NUMBERS TO REMEMBER (ONE PER FINDING)", 10.5, FAINT, bold=True,
     font=MONO, spacing=1.4)
 for i, (big, t) in enumerate([
-        ("5 / 8 / 9", "stations the default EDCA set can serve under bursty / Poisson / realistic traffic, at the "
+        ("5 / 8 / 8", "stations the default EDCA set can serve under bursty / Poisson / realistic traffic, at the "
          "**same mean load** → timing matters (step 2)"),
-        ("2 vs 9 of 20", "day runs that jammed at rush hour: Poisson-optimal vs realistic-optimal set → choose for "
+        ("12 vs 49 of 100", "day runs that jammed at rush hour: Poisson-optimal vs realistic-optimal set → choose for "
          "margin (step 4)"),
-        ("0 vs 10 of 10", "runs that jammed with the default set: same peak load from 7 heavy vs 12 light users "
+        ("0 vs 100 of 100", "runs that jammed with the default set: same peak load from 7 heavy vs 12 light users "
          "→ contenders matter (step 4)")]):
     card(s, MX + i * (cw3 + 0.2), TOP + 3.3, cw3, 1.85, "", t, size=12.5, big=big)
 

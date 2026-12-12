@@ -75,17 +75,17 @@
  ],
  [
   "PURPOSE: before changing the traffic, check that the A4 baseline lesson still holds in the new network (4 ACs, 802.11a). Traffic here is still saturated: every queue always has packets.",
-  "Panel (a), throughput per AC: VO and VI take almost all successful transmissions. BE falls from 0.49 to 0.08 Mb/s, BK gets about 2 kb/s at n = 2 and nothing measurable from n = 4. That is Kong's lesson: strict priority starves the low classes under heavy load.",
+  "Panel (a), throughput per AC: VO and VI take almost all successful transmissions. BE falls from 0.48 to 0.08 Mb/s, BK gets about 3 kb/s at n = 2 and nothing measurable from n = 4. That is Kong's lesson: strict priority starves the low classes under heavy load.",
   "Panel (a), dashed total: total throughput collapses from 14.4 to 5.3 Mb/s as n goes from 2 to 10. VO's window of 3 to 7 and VI's of 7 to 15 are far too small for 20 or more always-full queues, so collisions eat the airtime. Priority does not only redistribute throughput, it wastes it.",
   "Panel (b), head-of-line to ACK delay (the papers' access delay): VO and VI stay at a few ms, BE climbs toward seconds, BK sits around a second; where the BK line breaks, BK delivered almost nothing.",
   "MESSAGE: the baseline behaves as the papers say, so from now on I change only one thing, the traffic.",
   "TRANSITION: what happens when the queues are NOT always full?"
  ],
  [
-  "SETUP: default 802.11e EDCA, n = 2 to 14 stations, three non-saturated arrival models with exactly the same mean rate (2.5 Mb/s per station). Dotted lines are the QoS targets; the dashed vertical lines mark each model's QoS capacity: orange MMPP 5, blue Poisson 8, green realistic 9.",
+  "SETUP: default 802.11e EDCA, n = 2 to 14 stations, three non-saturated arrival models with exactly the same mean rate (2.5 Mb/s per station). Dotted lines are the QoS targets; the dashed vertical lines mark each model's QoS capacity: orange MMPP 5, blue Poisson 8, green realistic 8. 100 seeds per point.",
   "Six panels: VO 95th-percentile delay, VI frames on time within 10 ms, BE 95th-percentile delay, BK loss, total goodput, channel busy fraction.",
   "KEY OBSERVATION: in goodput and busy fraction the three models lie on top of each other, because the mean load is identical. In the deadline metric, VI frames on time, they separate. Each curve leaves the 99 % target just after its own dashed line.",
-  "So video always fails first, and capacity is 5 (MMPP), 8 (Poisson), 9 (realistic) at the same mean load. MMPP's bursts at 3 times the load break the 10 ms deadline; realistic video arrives as a steady frame every 16.7 ms, less clumped than random arrivals.",
+  "So video fails first under MMPP and Poisson, and capacity is 5 (MMPP), 8 (Poisson), 8 (realistic) at the same mean load. MMPP's bursts at 3 times the load break the 10 ms deadline. Realistic video arrives as a steady frame every 16.7 ms, less clumped than random arrivals, so its video still passes at 9 stations (99.5 %); there BK, waiting behind it, loses 5.4 %, just over its 5 % target.",
   "Metrics box: goodput G = payload bytes received at the AP times 8, divided by the 20 s window. Busy fraction = time the AP senses the channel busy divided by the window. Only delivered data counts.",
   "Packet-length check: fixed versus variable packet sizes changes capacity by at most one station. Timing matters, not size.",
   "MESSAGE: the average does not decide QoS; when traffic arrives does."
@@ -104,8 +104,8 @@
   "SETUP: cross-evaluation. Each of the five EDCA sets (default plus four optima) runs under each of the three non-saturated traffic models.",
   "Top row, VI frames within 10 ms (higher is better). Grey, the saturation optimum, falls off first in every column, earlier than the default. Its tiny VI window makes many stations' video bursts collide again and again: the sign flip from the last slide, now costing capacity.",
   "The coloured optima hold 99 % longest and end up close together: a set tuned on one realistic model works almost as well on the others, because they share the same fix (BE below BK, wider VI window).",
-  "Table: QoS capacity. Saturation optimum: 6, below 4, 7. Default: 8, 5, 9. Poisson optimum: 9, 6, 10, the best everywhere. The saturation optimum is also the only set that breaks the voice target.",
-  "Bottom row, BE 95th-percentile delay: the price. The optima push BE back, so BE delay is 1.2 to 2.8 times the default's. BE has no QoS target, so this is an accepted cost, not a failure.",
+  "Table: QoS capacity. Saturation optimum: 6, 4, 7. Default: 8, 5, 8. Poisson optimum: 9, 6, 10, the best everywhere. Every point is 100 seeds. The saturation optimum is also the only set that breaks the voice target.",
+  "Bottom row, BE 95th-percentile delay: the price. The optima push BE back, so BE delay is 1.2 to 2.6 times the default's. BE has no QoS target, so this is an accepted cost, not a failure.",
   "Goodput differs by less than 1 Mb/s: the optima do not create capacity, they change who waits. Web waits longer so video meets its deadline.",
   "ANSWER TO THE RESEARCH QUESTION: no. The saturation-optimal set is the worst of five under every realistic traffic model. Tuning for non-saturated traffic at all matters much more than which non-saturated model you tune on.",
   "TRANSITION: part 1 asked which set is best. Part 2 asks whether the set should change during the day."
@@ -119,31 +119,31 @@
   "Why it matters: quasi-static means a fixed EDCA set or a simple table by load is enough. Not quasi-static means you need a fast controller."
  ],
  [
-  "SETUP: run 4 stations, then at t = 0 jump to 6, 8, 9 or 10 stations, or back down; 30 seeds each; watch every AC's delay move to its new level.",
+  "SETUP: run 4 stations, then at t = 0 jump to 6, 8, 9 or 10 stations, or back down; 100 seeds each; watch every AC's delay move to its new level.",
   "Panel (a), step 4 to 9, normalized: 0 is the old delay, 1 the new one, so different ACs share one axis. The dotted line at 0.63 marks the response time t63, the usual time constant.",
-  "Measured t63: VO 25 ms, VI 40 ms, BE 20 ms, BK 440 ms. Voice, video and web settle in tens of ms; BK about ten times slower, because with the lowest priority its queue only drains in the gaps the others leave.",
+  "Measured t63: VO 25 ms, VI 40 ms, BE 25 ms, BK 260 ms. Voice, video and web settle in tens of ms; BK about ten times slower, because with the lowest priority its queue only drains in the gaps the others leave.",
   "The wiggles above 1 are no larger than the same AC's wiggle on a flat stretch, so there is no real overshoot: the network creeps to the new level like a first-order system.",
-  "Panel (b), mean delay for every step: bigger up-steps take longer (4 to 10 takes about 365 ms for all ACs together). Down-steps recover faster, 10 to 30 ms: draining is quicker than filling, so the response is not symmetric.",
-  "Panel (c), response time against channel busy fraction: it grows steeply as the channel fills, BK from 40 ms at 0.4 busy to 530 ms at 0.74. The grey line is Morse's single-queue formula: right shape, but far too low for BK, which waits behind three higher ACs.",
+  "Panel (b), mean delay for every step: bigger up-steps take longer (4 to 10 takes about 325 ms for all ACs together). Down-steps recover faster, within 5 to 50 ms: draining is quicker than filling, so the response is not symmetric.",
+  "Panel (c), response time against channel busy fraction: it grows steeply as the channel fills, BK from 35 ms at 0.4 busy to 490 ms at 0.74. The grey line is Morse's single-queue formula: right shape, but far too low for BK, which waits behind three higher ACs.",
   "ANSWER Q2: 5 to 60 ms for voice, video and web, up to about half a second for BK. ANSWER Q1 (box): the same knob can help under saturation and hurt under real traffic, from the static gain bars.",
   "TRANSITION: half a second at worst. A day changes over hours. How do those compare? That is the Bode plot."
  ],
  [
-  "SETUP: the number of stations swings smoothly between 4 and 9 like a sine wave, Poisson traffic, default EDCA, 10 seeds. Only the speed changes: one swing every 5 s down to every 0.05 s.",
+  "SETUP: the number of stations swings smoothly between 4 and 9 like a sine wave, Poisson traffic, default EDCA, 100 seeds. Only the speed changes: one swing every 5 s down to every 0.05 s.",
   "WHAT IS MEASURED: the mean packet delay from the station sending to the AP receiving, per AC. Squares are the channel busy fraction. Gain = measured delay swing divided by the swing the steady-state curve predicts for that n(t).",
   "Reading dB: 0 dB is times 1, minus 3 dB about 0.7, minus 6 dB a half, minus 20 dB a tenth. Left figure is only an illustration of the shape.",
   "SLOW REGION (green): gain 0 dB and phase about 0. The delay rises and falls with the load, by the full amount and in step. The network keeps up: quasi-static. Nothing is amplified or damped.",
   "FAST REGION (grey): the gain falls. The load swings back before the queues can fill or drain, so the delay stays near its average; a negative dB means the swing is damped. The phase lags, but only up to about minus 25 degrees, less than a pure first-order system.",
-  "CORNERS, where the gain crosses minus 3 dB: BK 2.8 rad/s (one swing per 2.3 s), BE 8.2 rad/s (0.77 s), VI 35 rad/s (0.18 s). In between, BK and BE already average while VI still follows. These agree with the step-response times.",
+  "CORNERS, where the gain crosses minus 3 dB: BK 1.6 rad/s (one swing per 4 s), BE 14 rad/s (0.45 s), VI 48 rad/s (0.13 s). In between, BK and BE already average while VI still follows. These agree with the step-response times.",
   "Measured numbers: VI keeps about 60 % of its swing even at 0.05 s; BK keeps only 6 %.",
   "THE TWO MARKS: one day sits about four and a half decades below the slowest corner, tens of thousands of times slower, deep in the slow region. The MMPP burst cycle (hatched) sits right at video's corner.",
   "MESSAGE: a day is followed exactly, no fast controller needed. Bursts are a different story: next slides."
  ],
  [
-  "Same experiment as the Bode plot, shown in time instead of frequency. Top: number of stations swinging 4 to 9. Dashed: the delay a settled network would show at that moment. Solid: measured. Averaged over 10 seeds and all swings.",
-  "LEFT, slow swing every 5 s: the solid lines sit on the dashed line. Video follows at once, about 0.75 to 2.2 ms. BK follows about 0.3 s late, consistent with its 440 ms response time, and still reaches its full level. That is what 0 dB means: the network keeps up.",
-  "If asked about BK's small peak above the dashed line: the step tests showed such overshoot is within run-to-run noise; the overall gain at this speed is 0.88.",
-  "RIGHT, fast swing every 0.05 s: the load swings just as far, but in 25 ms queues cannot fill or drain. Video moves only 0.8 to 1.6 ms instead of 0.75 to 2.2, about half. BK stays at 2 to 6 ms instead of 0 to 75, almost flat. That is the damping.",
+  "Same experiment as the Bode plot, shown in time instead of frequency. Top: number of stations swinging 4 to 9. Dashed: the delay a settled network would show at that moment. Solid: measured. Averaged over 100 seeds and all swings.",
+  "LEFT, slow swing every 5 s: the solid lines sit on the dashed line. Video follows at once, about 0.75 to 2.2 ms. BK follows about 0.3 s late, consistent with its 260 ms response time, and still reaches nearly its full level. That is what 0 dB means: the network keeps up.",
+  "If asked why BK's peak stays a little below the dashed line: at a 5 s swing BK's gain is already 0.75, so it is just starting to average; VI's gain is 0.97.",
+  "RIGHT, fast swing every 0.05 s: the load swings just as far, but in 25 ms queues cannot fill or drain. Video moves only 0.8 to 1.6 ms instead of 0.75 to 2.2, about half. BK stays at 2 to 5 ms instead of 0 to 75, almost flat. That is the damping.",
   "CAVEAT: damped does not mean harmless. Only the mean is smoothed. A packet that arrives while 9 stations are active still waits longer, so deadline metrics feel every burst.",
   "TRANSITION: bursts sit right at video's corner, so video feels every burst at full height. Why does that cost capacity?"
  ],
@@ -152,9 +152,9 @@
   "ANALOGY: a highway that carries 100 cars a minute. 70 cars every minute: no waiting. The same 70 on average, but some minutes 200 and some 20: the quiet minutes cannot make up for the jam in the busy ones.",
   "LEFT, illustration: the share of late video frames against the instantaneous load is flat at low load and bends sharply up near capacity. Smooth traffic sits at the mean (green). Bursty traffic is 75 % at the low OFF point and 25 % at the high ON point; its average lands on the dotted line between them (orange), above green. Busy moments cost more than quiet moments give back. That is Jensen's inequality for a curve that bends up.",
   "RIGHT, the test. The prediction uses NO MMPP simulation: take the Poisson load curve as a lookup table; take 20,000 random snapshots in which each of the n times 4 flows is ON with probability 25 % at 3.08 times its rate, otherwise 0.31 times; convert each snapshot's load to equivalent stations; read the curve there; average.",
-  "Results, VI frames on time: at 6 stations the mean-only curve says 99.9 %, pass; the prediction says 98.1 %; ns-3 MMPP gives 98.1 %, fail, hence capacity 5. At 8: 99.1 / 87 / 86. At 10: 87 / 63 / 63. Within 1 to 3 points up to 10 stations.",
+  "Results, VI frames on time: at 6 stations the mean-only curve says 99.9 %, pass; the prediction says 98.0 %; ns-3 MMPP gives 98.4 %, fail, hence capacity 5. At 8: 99.0 / 87 / 90. At 10: 87 / 62 / 60. Within 2 to 3 points up to 10 stations, where the mean-only curve misses by up to 27.",
   "WHY IT WORKS FOR VIDEO: video settles in about 40 ms, a burst lasts about 100 ms, so video really experiences each burst's load. This is the link to the Bode plot: bursts sit at video's corner, close enough for video to follow them.",
-  "WHERE IT BREAKS: above 11 stations the network is overloaded and backlog carries from one burst to the next, so reality is worse than the prediction (0.12 vs 0.35 at 12). For BE, which reacts slowly, the prediction is also too optimistic near capacity (213 vs 270 ms at 9).",
+  "WHERE IT BREAKS: above 11 stations the network is overloaded and backlog carries from one burst to the next, so reality is worse than the prediction (0.13 vs 0.33 at 12). For BE, which reacts slowly, the prediction is also too optimistic near capacity (209 vs 264 ms at 9).",
   "MESSAGE: two traffic patterns with the same average are not equal. The 3 lost stations are explained, and predicted, by the bend in the QoS curve.",
   "TRANSITION: so over a day the network just follows the load. The question becomes: what happens at the peak?"
  ],
@@ -164,35 +164,35 @@
   "Most sets show a small hump at rush hour and recover as soon as load drops: the network following the load. The default (black) instead jumps to nearly 100 % late, stays there as a flat plateau, and only recovers well after the peak. That is a jam.",
   "Jam definition: in any 3 s window more than half of the video packets are late or lost.",
   "WHY IT JAMS, highway picture: normally most queues are empty and few stations compete at once. Near 11 to 12 stations an unlucky moment lets queues build; then every station competes all the time, collisions and backoffs grow, service slows, and the queues stay full. It feeds itself and only clears when enough users leave. It enters at high load and leaves at a lower one: hysteresis. This is the one thing the quasi-static Bode picture cannot show.",
-  "Table: default and saturation optimum jam 5 of 5; the saturation optimum is worst again with 39 % video on time. Realistic optimum 9 of 20. Poisson optimum 2 of 20, 97 % on time: it has the most headroom (capacity 10 under realistic traffic, best in the cross-evaluation).",
-  "Switching controller: default at low load, Poisson optimum above 60 % busy. It does slightly worse, 4 of 20, than the Poisson optimum all day. It switches early in the morning, long before the peak, so switching adds nothing. If asked: the default to realistic-optimum controller jammed 11 of 20, no better than its high-load set alone (9 of 20).",
+  "Table, 100 runs per set: default and saturation optimum jam in every run; the saturation optimum is worst again with 39 % video on time. Realistic optimum 49 of 100. Poisson optimum 12 of 100, 97 % on time: it has the most headroom (capacity 10 under realistic traffic, best in the cross-evaluation).",
+  "Switching controller: default at low load, Poisson optimum above 60 % busy. It does no better, 11 of 100, than the Poisson optimum all day (12 of 100). It switches early in the morning, long before the peak, so switching adds nothing. If asked: the default to realistic-optimum controller jammed 45 of 100, no better than its high-load set alone (49 of 100).",
   "MESSAGE: the danger over a day is a jam at rush hour, and the cure is headroom, not a fast controller."
  ],
  [
   "QUESTION: the load can grow over a day in two ways, as on the topology slide: more users, n(t), or the same users each sending more, lambda(t). Same total load. Does it matter?",
   "Figure, top: the offered load over the compressed day, identical in both forms. Middle: video packets late or lost. Bottom: BE delay.",
   "Below capacity: nearly the same QoS. Capacity measured via more stations or via a higher per-station rate differs by at most one station-equivalent.",
-  "At the peak it matters a lot. Default set, same peak load: 12 users at the peak via n(t) jam in 5 of 5 runs; 12 users each busier via lambda(t) jam in 10 of 10; 7 heavy users carrying the same peak load jam in 0 of 10, estimated jam probability about 1 in 100,000.",
-  "WHY: the jam is driven by how many stations compete, not by the total load. More cars fighting for the road, not more cargo per car. The Poisson-optimal set does not jam in any of these variants.",
+  "At the peak it matters a lot. Default set, same peak load: 12 users at the peak via n(t) jam in 100 of 100 runs; 12 users each busier via lambda(t) jam in 100 of 100; 7 heavy users carrying the same peak load jam in 0 of 100.",
+  "WHY: the jam is driven by how many stations compete, not by the total load. More cars fighting for the road, not more cargo per car. The Poisson-optimal set rarely jams in any of these variants: 12 of 100 via n(t), 2 of 100 via lambda(t) with 12 users, 0 of 100 with 7.",
   "Link to earlier slides: n(t) and lambda(t) change the daily load level over minutes to hours; Poisson and MMPP shape the timing within a second. Both lessons say the average alone does not decide QoS.",
   "MESSAGE: a busy-hour model that only raises each user's rate, as my A1 did, underestimates the jam risk. Plan for the number of contenders."
  ],
  [
-  "Pick the limitations that matter most: one BSS, uplink only, ideal channel; no TCP; a local search with 5 seeds per point; one controller design, not tuned.",
+  "Pick the limitations that matter most: one BSS, uplink only, ideal channel; no TCP; a local search on only 3 seeds (the evaluation uses 100); one controller design, not tuned.",
   "WHY EVERYTHING BREAKS NEAR 12 STATIONS: it is a capacity limit, not a magic number. Each station offers about 2.5 Mb/s. 802.11a at 54 Mb/s delivers only about 23 Mb/s of useful data, because every packet also pays AIFS, backoff, preamble, SIFS and the ACK. So the channel is full at about 9 to 10 stations; at 12 it is asked for about 30 Mb/s, roughly 30 % more than it can carry, and the queues can only grow.",
   "The breaking point in stations is capacity divided by load per station. A faster PHY or lighter stations move it to 20 or more stations.",
   "WHAT SHOULD CARRY OVER, because it comes from queueing, not from these numbers: timing matters more than the mean; the QoS curve bends near capacity so busy moments cost more than quiet ones give back; a saturation-tuned set is tuned for the wrong thing when queues are mostly empty; a day is quasi-static, even more so with a faster PHY; margin at the peak beats a fast controller.",
-  "WHAT IS NOT SHOWN for larger networks: the station counts 5, 8, 9; the corner frequencies; the best knob values, since the ideal contention window grows with the number of contenders (Bianchi); and the jam threshold. Slide 23 showed the jam depends on how many stations compete, so many light stations may jam sooner at the same load. That was not tested; the sweep stops at 14 stations.",
+  "WHAT IS NOT SHOWN for larger networks: the station counts 5, 8, 8; the corner frequencies; the best knob values, since the ideal contention window grows with the number of contenders (Bianchi); and the jam threshold. Slide 23 showed the jam depends on how many stations compete, so many light stations may jam sooner at the same load. That was not tested; the sweep stops at 14 stations.",
   "To claim more: keep the total load, split it over more and lighter stations (for example half the rate, up to about 28 stations), possibly on 802.11ax with aggregation, and rerun the load curves, the cross-evaluation and the compressed day.",
   "If asked: the breaking point is where the offered load exceeds what 802.11a can carry; the mechanisms carry over, the station counts and best knob values do not, and the number of competing stations matters on its own."
  ],
  [
   "Tell it as four steps.",
-  "1, the question: the EDCA set tuned for saturated traffic is the worst of five under realistic traffic: 2 stations fewer than the default, and the only one that breaks voice.",
+  "1, the question: the EDCA set tuned for saturated traffic is the worst of five under realistic traffic: 1 to 2 stations fewer than the default, and the only one that breaks voice.",
   "2, why: when traffic arrives and how each class behaves decide it, not packet size. Fix: put BE below BK and widen VI's window. Bursts cost capacity because the QoS curve bends, and that loss can be predicted from the smooth-traffic curve.",
   "3, over the day: load changes far more slowly than the network responds, so the network is quasi-static. A fixed set is enough; the switching controller adds nothing.",
   "4, the real danger: a jam at rush hour, triggered by how many users compete. Choose the set with the most headroom at the peak.",
-  "Three numbers: 5 / 8 / 9, the default's capacity under bursty, Poisson and realistic traffic at the same mean load: timing matters. 2 vs 9 of 20, day runs jammed with the Poisson-optimal vs the realistic-optimal set: choose for margin. 0 vs 10 of 10, jams with 7 heavy vs 12 light users at the same peak load: contenders matter.",
+  "Three numbers: 5 / 8 / 8, the default's capacity under bursty, Poisson and realistic traffic at the same mean load: timing matters. 12 vs 49 of 100, day runs jammed with the Poisson-optimal vs the realistic-optimal set: choose for margin. 0 vs 100 of 100, jams with 7 heavy vs 12 light users at the same peak load: contenders matter.",
   "Close: thank the audience and invite questions."
  ]
 ]

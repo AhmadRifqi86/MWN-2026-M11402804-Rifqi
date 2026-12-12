@@ -15,17 +15,17 @@
 
 **Outcome:**
 
-- **Answer: no.** The saturation-optimal EDCA set is the *worst* of five sets under realistic traffic. It supports two stations fewer than the 802.11e default under Poisson and application traffic, and fails at 4 stations under MMPP.
-- **What decides the answer:** the arrival process, not packet length. With the same mean load, the default's QoS capacity is 5 stations under MMPP, 8 under Poisson and 9 under application traffic. Variable vs fixed packet length changes it by at most 1.
+- **Answer: no.** The saturation-optimal EDCA set is the *worst* of five sets under realistic traffic. It supports two stations fewer than the 802.11e default under Poisson traffic and one fewer under application traffic, and is also the worst under MMPP.
+- **What decides the answer:** the arrival process, not packet length. With the same mean load, the default's QoS capacity is 5 stations under MMPP and 8 under both Poisson and application traffic. Variable vs fixed packet length does not change it.
 - **What the realistic optima do:** every one puts BE below BK (AIFSN 7–9) and widens VI's window, the opposite of the saturation optimum.
 - **Control-theoretic analysis:**
   - knob gains change sign between regimes;
   - priority orders the poles: VO, VI and BE settle in tens of ms, BK in hundreds;
   - the time-of-day load is quasi-static;
-  - MMPP's capacity loss is Jensen's gap of a convex load curve, predicted to within 1–2 points;
+  - MMPP's capacity loss is Jensen's gap of a convex load curve, predicted to within 2–3 points;
   - near capacity the network is bistable: a run can collapse and stay collapsed until the load drops.
-- **Over a compressed day:** the static set with the most margin (Poisson-optimal) collapses in 2 of 20 runs, against 9 of 20 for the application-optimal set and every run for the default. A gain-scheduled controller adds nothing over its high-load set.
-- **n(t) vs λ(t):** carrying the same peak load with 7 busier stations instead of 12 removes the default's collapse entirely (0 of 10 vs 10 of 10). The number of contenders, not the load alone, sets the stability margin.
+- **Over a compressed day (100 runs per policy):** the static set with the most margin (Poisson-optimal) collapses in 12 of 100 runs, against 49 of 100 for the application-optimal set and every run for the default. A gain-scheduled controller adds nothing over its high-load set.
+- **n(t) vs λ(t):** carrying the same peak load with 7 busier stations instead of 12 removes the default's collapse entirely (0 of 100 vs 100 of 100). The number of contenders, not the load alone, sets the stability margin.
 
 ---
 
@@ -188,8 +188,8 @@ The network is treated as a plant:
 | Question | Tool | Experiment |
 |---|---|---|
 | Which knob moves which output, and in which direction? | static gain ∂J/∂θ at the default | first iteration of every search (§6.4, §7.1) |
-| How fast does each AC react to a load change? | step response, 63 % time t₆₃ (one pole), against the queue's relaxation time | n: 4 → 6, 8, 9, 10 and back, 30 seeds (§7.2) |
-| Which load variations does the network follow and which does it average? | frequency response (Bode) | sinusoidal n(t), 4 ↔ 9 stations, periods 0.05–5 s, 10 seeds (§7.3) |
+| How fast does each AC react to a load change? | step response, 63 % time t₆₃ (one pole), against the queue's relaxation time | n: 4 → 6, 8, 9, 10 and back, 100 seeds (§7.2) |
+| Which load variations does the network follow and which does it average? | frequency response (Bode) | sinusoidal n(t), 4 ↔ 9 stations, periods 0.05–5 s, 100 seeds (§7.3) |
 | Can bursty performance be predicted from steady-state curves? | quasi-static (Hammerstein) model; Jensen's inequality | MMPP vs a mixture of Poisson curves (§7.3) |
 | Does a switched policy help over a day? | gain scheduling on measured load | compressed day, 2 ↔ 12 stations over 120 s (§7.4) |
 | Is the busy hour "more users" or "busier users"? | same load through n(t) or through λ(t) | rate sweep with n fixed; λ(t) day with 12 and 7 stations (§7.5) |
@@ -206,8 +206,8 @@ The network is treated as a plant:
 | Queues | `WifiMacQueue` default size (500 packets). `MaxDelay` 500 ms for non-saturated traffic: a packet older than that is useless to every class and is counted as lost (queue drop); 3600 s for saturated runs, so no silent lifetime drops there (A4 §10) |
 | Measurement | at the AP: per-packet delay from the socket send to reception at the AP; VI frame completion (last packet of the frame); loss = not received after a 0.6 s drain (retry drops + queue/lifetime drops); head-of-line → ACK access delay from the `Txop` traces; channel busy fraction from PHY state |
 | Time | 3 s warm-up, then a 20 s statistics window (10 s in the search); step/sine/day runs log 2–500 ms bins |
-| Seeds | `RngRun` = seed; 5 seeds per point (30 for steps, 10 for sines and the λ(t) day, 20 for the peak-deciding policies of the n(t) day, 3 common seeds in the search); error bars are 95 % intervals over seeds |
-| Runs | ≈ 3,500 in total: load curves 260, ablation 260, search 1,695, cross-evaluation 675, steps 180, sines 70, n(t) day 95, rate sweep 220, λ(t) day 80 |
+| Seeds | `RngRun` = seed; 100 seeds (1–100) per point in every evaluation experiment, common to all policies (common random numbers); 3 common seeds in the search; error bars are 95 % intervals over seeds |
+| Runs | ≈ 32,800 in total: load curves 5,200, ablation 5,200, search 1,695, cross-evaluation 13,500, steps 600, sines 700, n(t) day 700, rate sweep 4,400, λ(t) day 800 (configurations shared between experiments are simulated once and cached; ≈ 45 h on 18 parallel jobs) |
 
 ### Flowchart
 
@@ -226,7 +226,7 @@ It copies the scenario into `ns-3-dev/scratch`, builds it, then runs:
 
 ```bash
 cd codes/final
-python3 experiments.py loadcurve      # default policy, 4 traffic models, n = 2..14, 5 seeds
+python3 experiments.py loadcurve      # default policy, 4 traffic models, n = 2..14, 100 seeds
 python3 experiments.py ablation       # fixed vs variable packet length
 python3 search.py --traffic sat --n 10       # and poisson 10, mmpp 6, real 10
 python3 experiments.py crosseval      # 5 policies × 4 traffic models
@@ -268,28 +268,28 @@ The saturated four-AC run below is the bridge: it is Kong's experiment with four
 
 ![Saturated 4-AC network](assets/img/final/fin_saturation.png)
 
-*Saturated, default 802.11e policy, 5 seeds × 20 s. (a) per-AC throughput; (b) head-of-line → ACK delay (BK dotted: it gets a handful of frames per run, so no interval is drawn).*
+*Saturated, default 802.11e policy, 100 seeds × 20 s. (a) per-AC throughput; (b) head-of-line → ACK delay (BK dotted: it gets a handful of frames per run, so no interval is drawn).*
 
-- **Kong's lesson holds.** The two high ACs take the channel. BK gets 2 kb/s at n = 2 and nothing measurable from n = 4 on; BE falls from 0.49 to 0.08 Mb/s. BK's access delay is seconds.
+- **Kong's lesson holds.** The two high ACs take the channel. BK gets 3 kb/s at n = 2 and nothing measurable from n = 4 on; BE falls from 0.48 to 0.08 Mb/s. BK's access delay is seconds.
 - **Total throughput collapses** from 14.4 Mb/s at n = 2 to 5.3 Mb/s at n = 10 and 3.1 Mb/s at n = 14. VO's CW of 3–7 and VI's 7–15 are tiny for 20–28 saturated high-priority queues, so most slots are collisions. This is the regime the saturation-optimal search (§6.3) fixes: it widens VO's window and makes VI more aggressive, but gives BK AIFSN 2.
 
 ### 6.2 The default policy under the three non-saturated traffic models
 
 ![Default policy, load curves](assets/img/final/fin_loadcurve.png)
 
-*Default policy, n = 2…14, 5 seeds each; same mean rates (2.5 Mb/s per station) in every model. Dotted: QoS target; dashed: QoS capacity n\* of each model (MMPP 5, Poisson 8, application models 9).*
+*Default policy, n = 2…14, 100 seeds each; same mean rates (2.5 Mb/s per station) in every model. Dotted: QoS target; dashed: QoS capacity n\* of each model (MMPP 5, Poisson 8, application models 8).*
 
 **QoS capacity of the default policy:**
 
 | Traffic model | QoS capacity n\* | First target to fail (at n\* + 1) |
 |---|---|---|
-| Poisson | **8** | VI frames on time 0.968 < 0.99 |
-| MMPP | **5** | VI frames on time 0.981 |
-| application models | **9** | VI 0.970 and BK loss 0.437 (at n = 10) |
+| Poisson | **8** | VI frames on time 0.966 < 0.99 |
+| MMPP | **5** | VI frames on time 0.984 |
+| application models | **8** | BK loss 0.054 > 0.05 (VI still 0.995) |
 
-- **Same mean load, capacity 5 to 9.** The arrival process alone moves the QoS capacity by 4 stations (45 %). Mean channel load at the failure point is only 0.41 busy (MMPP, n = 6), against 0.68–0.74 for the others.
-- **VI is the binding constraint**, every time. VO's 95th percentile stays below 10 ms even at n = 14 (target 20 ms). BK fails next, at one or two stations more: the BK loss curve rises from 0 to 1 in two stations.
-- **The application models are *easier* than Poisson** (capacity 9 vs 8), although they are "realistic". The video is periodic with small jitter, so its frames rarely meet each other's bursts. Poisson frames arrive at random and do.
+- **Same mean load, capacity 5 to 8.** The arrival process alone moves the QoS capacity by 3 stations (≈ 40 %). Mean channel load at the failure point is only 0.41 busy (MMPP, n = 6), against 0.67 for the others.
+- **VI is the binding constraint under Poisson and MMPP; BK under application traffic.** VO's 95th percentile stays below 11 ms even at n = 14 (target 20 ms). The BK loss curve rises from 0 to 1 within three stations, so BK fails at most one or two stations after VI.
+- **For video, the application models are *easier* than Poisson** (VI on time 0.995 vs 0.966 at n = 9, 0.978 vs 0.870 at n = 10), although they are "realistic". The video is periodic with small jitter, so its frames rarely meet each other's bursts. Poisson frames arrive at random and do. The capacity is the same (8) only because BK, which waits behind the video, loses 5.4 % at n = 9, just above its 5 % target.
 - **Goodput peaks at 23–24 Mb/s at n ≈ 10 (busy ≈ 0.74) and then falls** to 15 Mb/s at n = 12: past capacity, BE's heavy-tailed objects fill the queues and the extra contention costs more than the extra demand brings.
 
 ### 6.3 Ablation: does variable packet length matter?
@@ -300,11 +300,11 @@ The saturated four-AC run below is the bridge: it is Kong's experiment with four
 
 | | Poisson, variable | Poisson, fixed | application, variable | application, fixed |
 |---|---|---|---|---|
-| QoS capacity | 8 | 8 | 9 | 8 |
-| VI frames on time, n = 10 | 0.870 | 0.887 | 0.970 | 0.977 |
-| BE 95th pct, n = 9 | 131 ms | 141 ms | 183 ms | 193 ms |
+| QoS capacity | 8 | 8 | 8 | 8 |
+| VI frames on time, n = 10 | 0.870 | 0.888 | 0.978 | 0.983 |
+| BE 95th pct, n = 9 | 130 ms | 139 ms | 177 ms | 188 ms |
 
-**Length variability is a second-order effect** (≤ 1 station of capacity, ≤ 2 points of on-time frames). The mean packet length is the same in both cases, because the split into 1400-byte packets dominates the length distribution of VI and BE. What matters is *when* traffic arrives (§6.2), not the exact size of each message. Past capacity, fixed lengths carry about 10 % more goodput (fewer short remainder packets per byte).
+**Length variability is a second-order effect** (no change in capacity, ≤ 2 points of on-time frames up to n = 10). The mean packet length is the same in both cases, because the split into 1400-byte packets dominates the length distribution of VI and BE. What matters is *when* traffic arrives (§6.2), not the exact size of each message. Past capacity, fixed lengths carry about 10 % more goodput (fewer short remainder packets per byte).
 
 ### 6.4 Policy search
 
@@ -329,7 +329,7 @@ The Poisson search ends infeasible: at 10 stations, Poisson VI frames cannot rea
 
 ### 6.5 Cross-evaluation: every policy under every traffic model
 
-Each of the five policies runs under every traffic model: n ∈ {4, 6, 7, 8, 9, 10, 11, 12} for the three non-saturated models and n ∈ {4, 8, 12} under saturation, 5 seeds × 20 s each (675 runs).
+Each of the five policies runs under every traffic model: n ∈ {4, 6, 7, 8, 9, 10, 11, 12} for the three non-saturated models and n ∈ {4, 8, 12} under saturation, 100 seeds × 20 s each (13,500 runs).
 
 ![Cross-evaluation](assets/img/final/fin_crosseval.png)
 
@@ -339,22 +339,22 @@ Each of the five policies runs under every traffic model: n ∈ {4, 6, 7, 8, 9, 
 
 | Policy | Poisson | MMPP | application | saturated: BK share ≥ 5 % and access-delay targets |
 |---|---|---|---|---|
-| 802.11e default | 8 | 4 † | 9 | never (BK share 0.0 %) |
-| saturation-optimal | **6** (−2) | **< 4** | **7** (−2) | met at n = 4 and 8 (BK 5.0–5.9 %, 13.3 Mb/s at n = 4) |
-| Poisson-optimal | **9** (+1) | **6** (+2 †) | **10** (+1) ‡ | never (BK 0.0 %) |
+| 802.11e default | 8 | 4 † | 8 | never (BK share 0.0 %) |
+| saturation-optimal | **6** (−2) | **4** (VI 0.92 at n = 6) | **7** (−1) | met at n = 4 and 8 (BK 5.1–5.8 %, 13.3 Mb/s at n = 4) |
+| Poisson-optimal | **9** (+1) | **6** (+2 †) | **10** (+2) ‡ | never (BK 0.0 %) |
 | MMPP-optimal | 8 | 6 | 9 | never |
 | application-optimal | 8 | 6 | 10 | never (BK 0.1 %) |
 
 † The cross-evaluation grid has no n = 5; the dense load curve (§6.2) gives the default an MMPP capacity of 5.
-‡ At n = 11 it still delivers 0.993 of VI frames on time, but BK loses 17.6 %: the BK target is what stops it.
+‡ At n = 11 it still delivers 0.995 of VI frames on time, but BK loses 17.1 %: the BK target is what stops it.
 
 **What the table says:**
 
-1. **The saturation-optimal set is the worst policy under every realistic model.** It loses two stations of QoS capacity against the *default* under Poisson and application traffic, and fails already at 4 stations under MMPP (VI 0.988). Under its own model it is the only set that meets the targets. Each designer's set is best under its own assumption and the two assumptions disagree: **the answer to the research question is no.**
-2. **Why it fails:** its VI window is 1–7, which under saturation shortens the access time, but under frame traffic makes overlapping video bursts collide (§6.4, finding 2); VI frames on time fall to 0.84 at n = 8 under Poisson and to 0.42 at n = 9 under application traffic. Its BK set (AIFSN 2, CWmax 63) gives BK priority it does not need. Its VO window (7–15, against 3–7) costs voice too: VO's 95th percentile passes 20 ms from n = 9 (MMPP 34 ms, Poisson 21 ms) and reaches 29–126 ms at n = 12. It is the only policy that ever breaks the voice target.
-3. **The policy searched under the hardest non-saturated model generalizes best.** The Poisson-optimal set (searched where no set was feasible) is best or tied under all three non-saturated models and is the only one that keeps VI on time at 12 stations of application traffic (0.980, against 0.848 for the application-optimal set and 0.000 for the default). The MMPP-optimal set is the default with a single change (BE AIFSN 3 → 7) and already gains 2 stations under MMPP.
-4. **The price is paid by BE.** Every non-saturated optimum puts BE last, and BE's 95th-percentile delay is 1.2–2.8× the default's between 6 and 9 stations (bottom row). BE has no target in A3; if it had one, this is where the trade-off would bind.
-5. **Throughput is not the objective that matters.** At n = 10, total goodput differs by less than 1 Mb/s between the default and every non-saturated optimum (23.1–23.8 Mb/s); what changes is *who* gets the delay. The saturated designer's objective (total throughput) does not see that.
+1. **The saturation-optimal set is the worst policy under every realistic model.** It loses two stations of QoS capacity against the *default* under Poisson traffic and one under application traffic. Under MMPP it passes at 4 stations (VI 0.995), but at 6 it delivers only 0.92 of VI frames on time, against 0.98–0.99 for every other set. Under its own model it is the only set that meets the targets. Each designer's set is best under its own assumption and the two assumptions disagree: **the answer to the research question is no.**
+2. **Why it fails:** its VI window is 1–7, which under saturation shortens the access time, but under frame traffic makes overlapping video bursts collide (§6.4, finding 2); VI frames on time fall to 0.84 at n = 8 under Poisson and to 0.45 at n = 9 under application traffic. Its BK set (AIFSN 2, CWmax 63) gives BK priority it does not need. Its VO window (7–15, against 3–7) costs voice too: VO's 95th percentile passes 20 ms from n = 9 (MMPP 33 ms, Poisson 21 ms) and reaches 28–113 ms at n = 12. It is the only policy that ever breaks the voice target.
+3. **The policy searched under the hardest non-saturated model generalizes best.** The Poisson-optimal set (searched where no set was feasible) is best or tied under all three non-saturated models and degrades most gracefully past capacity: at 12 stations of application traffic it still delivers 0.936 of VI frames on time, against 0.682 for the application-optimal set and 0.001 for the default. The MMPP-optimal set is the default with a single change (BE AIFSN 3 → 7) and already gains 2 stations under MMPP.
+4. **The price is paid by BE.** Every non-saturated optimum puts BE last, and BE's 95th-percentile delay is 1.2–2.6× the default's between 6 and 9 stations (bottom row). BE has no target in A3; if it had one, this is where the trade-off would bind.
+5. **Throughput is not the objective that matters.** At n = 10, total goodput differs by less than 1 Mb/s between the default and every non-saturated optimum (22.3–23.8 Mb/s across the three models); what changes is *who* gets the delay. The saturated designer's objective (total throughput) does not see that.
 
 ## 7. Control-theoretic analysis
 
@@ -368,33 +368,33 @@ The first search iteration (§6.4, Fig. (b)) is a finite-difference Jacobian ∂
 
 ### 7.2 Poles: step response in n(t)
 
-At t = 8 s, after 5 s at 4 stations, n jumps to 6, 8, 9 or 10 (and back down from 8 or 10). Delays are averaged over 30 seeds in 5 ms bins; t₆₃ is the time to 63 % of the change (one pole: τ = t₆₃). The prediction is the relaxation time of a queue at the new load (Morse [11]), τ ≈ E[S]/(1 − √ρ)², with ρ the channel busy fraction and E[S] the mean channel time per packet.
+At t = 8 s, after 5 s at 4 stations, n jumps to 6, 8, 9 or 10 (and back down from 8 or 10). Delays are averaged over 100 seeds in 5 ms bins; t₆₃ is the time to 63 % of the change (one pole: τ = t₆₃). The prediction is the relaxation time of a queue at the new load (Morse [11]), τ ≈ E[S]/(1 − √ρ)², with ρ the channel busy fraction and E[S] the mean channel time per packet.
 
 ![Step response](assets/img/final/fin_step.png)
 
 | Step | ρ after | Morse τ | VO t₆₃ | VI t₆₃ | BE t₆₃ | BK t₆₃ | all packets t₆₃ |
 |---|---|---|---|---|---|---|---|
-| 4 → 6 | 0.41 | 1.6 ms | 5 ms | 10 ms | < 5 ms | 40 ms | < 5 ms |
-| 4 → 8 | 0.56 | 3.5 ms | 40 ms | 15 ms | 15 ms | 90 ms | 55 ms |
-| 4 → 9 | 0.68 | 7.5 ms | 25 ms | 40 ms | 20 ms | **440 ms** | 350 ms |
-| 4 → 10 | 0.74 | 12.9 ms | 25 ms | 35 ms | 60 ms | **530 ms** | 365 ms |
-| 8 → 4 | 0.26 | — | 10 ms | 20 ms | 5 ms | 15 ms | 10 ms |
-| 10 → 4 | 0.26 | — | 20 ms | 5 ms | < 5 ms | 20 ms | 30 ms |
+| 4 → 6 | 0.40 | 1.6 ms | 15 ms | 10 ms | < 5 ms | 35 ms | < 5 ms |
+| 4 → 8 | 0.57 | 3.7 ms | 10 ms | 10 ms | 35 ms | 50 ms | 40 ms |
+| 4 → 9 | 0.67 | 7.4 ms | 25 ms | 40 ms | 25 ms | **260 ms** | 130 ms |
+| 4 → 10 | 0.74 | 12.7 ms | 25 ms | 60 ms | 55 ms | **490 ms** | 325 ms |
+| 8 → 4 | 0.26 | — | 10 ms | 10 ms | < 5 ms | < 5 ms | < 5 ms |
+| 10 → 4 | 0.26 | — | 20 ms | 5 ms | < 5 ms | 25 ms | 50 ms |
 
 (5 ms bins, so values ≤ 5 ms mean "within one bin".)
 
-- **Priority orders the poles.** VO, VI and BE settle in tens of ms, within a small factor of Morse's single-queue time constant. BK, which waits for every other AC, has a pole 10–40× slower, and its time constant grows with load faster than (1 − √ρ)⁻²: 40 → 90 → 440 → 530 ms. The pooled "all packets" delay is dominated by BK and BE near capacity, which is why a single pooled first-order model is meaningless here.
+- **Priority orders the poles.** VO, VI and BE settle in tens of ms, within a small factor of Morse's single-queue time constant. BK, which waits for every other AC, has a pole 10–40× slower, and its time constant grows with load faster than (1 − √ρ)⁻²: 35 → 50 → 260 → 490 ms. The pooled "all packets" delay is dominated by BK and BE near capacity, which is why a single pooled first-order model is meaningless here.
 - **No overshoot.** The 100 ms-averaged response never exceeds the final value by more than the seed-to-seed noise: the poles are real, the plant is over-damped. A controller will not have to fight oscillation, only lag.
-- **Up and down are different.** Every up-step is slower than the matching down-step (BK: 530 ms up, 20 ms down from 10 stations). Queues fill at the excess arrival rate but drain at the full service rate. This asymmetry is a nonlinearity a linear transfer function cannot capture; it is another argument for gain scheduling.
+- **Up and down are different.** Every up-step is slower than the matching down-step (BK: 490 ms up, 25 ms down from 10 stations). Queues fill at the excess arrival rate but drain at the full service rate. This asymmetry is a nonlinearity a linear transfer function cannot capture; it is another argument for gain scheduling.
 
 ### 7.3 Frequency response and the quasi-static model
 
-**Bode.** n(t) = 6.5 + 2.5 sin(ωt), i.e. 4 ↔ 9 stations, periods 5 s down to 0.05 s (ω = 1.3 – 126 rad/s), 10 seeds each. The gain is the amplitude of the delay's fundamental divided by the amplitude predicted by the steady-state curve f(n) at that ω, so a gain of 1 means "the network follows the load as if every instant were steady state".
+**Bode.** n(t) = 6.5 + 2.5 sin(ωt), i.e. 4 ↔ 9 stations, periods 5 s down to 0.05 s (ω = 1.3 – 126 rad/s), 100 seeds each. The gain is the amplitude of the delay's fundamental divided by the amplitude predicted by the steady-state curve f(n) at that ω, so a gain of 1 means "the network follows the load as if every instant were steady state".
 
 ![Bode](assets/img/final/fin_bode.png)
 
-- **VO and VI follow the load up to about 2 Hz** (gain ≥ 0.9 up to 12.6 rad/s, 0.6 at 126 rad/s, phase within −25°). Their corner is consistent with τ ≈ 40 ms from §7.2.
-- **BE and BK are low-pass filters with lower corners**: BE gain 0.6 at 12.6 rad/s, BK 0.48 at 6.3 rad/s and 0.06 at 126 rad/s. BK averages everything faster than about one second.
+- **VO and VI follow the load up to about 2 Hz** (gain 0.88–0.91 at 12.6 rad/s, 0.6–0.65 at 126 rad/s, phase within −25°). VI's −3 dB corner is at 48 rad/s (τ ≈ 20 ms), the same order as its t₆₃ in §7.2.
+- **BE and BK are low-pass filters with lower corners**: BE's −3 dB corner is at 14 rad/s (gain 0.76 at 12.6 rad/s), BK's at 1.6 rad/s (gain 0.41 at 6.3 rad/s and 0.06 at 126 rad/s). BK averages everything faster than about one second.
 - **Time of day is far below every corner.** One day is ω = 7·10⁻⁵ rad/s, five decades below the slowest corner. For n(t) driven by user arrivals over hours, the network is **quasi-static**: at every moment it sits on its steady-state curve f(n). Adapting EDCA to time of day needs only a lookup on the current load, not a dynamic controller.
 - **Bursts sit at the corners.** The MMPP ON/OFF cycle (0.1 s / 0.3 s, ω ≈ 15–60 rad/s) and a video frame interval (16.7 ms, 376 rad/s) are at or above the VI and BE corners. That is the regime where the averaging matters and where the arrival process changes the answer (§6.2).
 
@@ -404,14 +404,14 @@ At t = 8 s, after 5 s at 4 stations, n jumps to 6, 8, 9 or 10 (and back down fro
 
 | n | VI on time: f(mean load) | quasi-static E[f] | MMPP measured | BK loss: E[f] | MMPP measured |
 |---|---|---|---|---|---|
-| 6 | 0.999 | 0.981 | **0.981** | 0.029 | 0.000 |
-| 8 | 0.991 | 0.870 | **0.857** | 0.183 | 0.030 |
-| 9 | 0.968 | 0.765 | **0.749** | 0.311 | 0.154 |
-| 10 | 0.870 | 0.629 | **0.628** | 0.458 | 0.395 |
+| 6 | 1.000 | 0.980 | **0.984** | 0.028 | 0.000 |
+| 8 | 0.990 | 0.865 | **0.897** | 0.180 | 0.016 |
+| 9 | 0.966 | 0.756 | **0.779** | 0.310 | 0.135 |
+| 10 | 0.870 | 0.616 | **0.595** | 0.458 | 0.445 |
 
-- **For VI the quasi-static model is exact to 1–2 points** up to n = 10, from steady-state curves alone: the MMPP's lost capacity (8 → 5) is entirely the Jensen gap of a convex curve.
-- **For BK it over-predicts loss by a factor 2–6**: BK's pole (hundreds of ms) is slower than the 100 ms ON period, so BK sees the *average* load, not the instantaneous one. The truth lies between f(mean) and E[f], exactly as a low-pass filter between the load and the output predicts.
-- **It fails beyond n = 10** (VI measured 0.12 vs 0.35 at n = 12): there the ON periods push the network into overload, and the backlog carries over into OFF periods: memory the quasi-static model does not have.
+- **For VI the quasi-static model is within 2–3 points** up to n = 10, from steady-state curves alone (f at the mean load misses by up to 27 points): the MMPP's lost capacity (8 → 5) is entirely the Jensen gap of a convex curve.
+- **For BK it over-predicts loss** (0.18 vs 0.016 at n = 8, 0.31 vs 0.135 at n = 9), until the two meet at n = 10, where BK is lost either way: BK's pole (hundreds of ms) is slower than the 100 ms ON period, so BK sees the *average* load, not the instantaneous one. The truth lies between f(mean) and E[f], exactly as a low-pass filter between the load and the output predicts.
+- **It fails beyond n = 10** (VI measured 0.13 vs 0.33 at n = 12): there the ON periods push the network into overload, and the backlog carries over into OFF periods: memory the quasi-static model does not have.
 
 So the rule is: **a class whose time constant is shorter than the burst duration sees the instantaneous load (use E[f]); a class whose time constant is longer sees the average (use f(mean)).** The time constants come from §7.2.
 
@@ -425,7 +425,7 @@ So the rule is: **a class whose time constant is shorter than the burst duration
   - default ↔ application-optimal;
   - default ↔ Poisson-optimal.
 
-**Seeds.** 20 seeds for the four policies that decide the peak, 5 for the others.
+**Seeds.** 100 seeds for every policy (700 runs).
 
 ![Compressed day](assets/img/final/fin_day.png)
 
@@ -433,22 +433,22 @@ So the rule is: **a class whose time constant is shorter than the burst duration
 
 | Policy | Seeds | Runs that collapse at the peak | VI frames on time (day) | VO 95th pct | BK loss | Goodput |
 |---|---|---|---|---|---|---|
-| 802.11e default | 5 | 5 / 5 | 0.633 | 5.4 ms | 46 % | 14.2 Mb/s |
-| saturation-optimal | 5 | 5 / 5 (from n ≈ 9) | 0.386 | 21.1 ms | 55 % | 10.2 Mb/s |
-| MMPP-optimal | 5 | 5 / 5 | 0.724 | 4.6 ms | 38 % | 14.5 Mb/s |
-| application-optimal | 20 | 9 / 20 | 0.889 | 2.2 ms | 17 % | 15.6 Mb/s |
-| **Poisson-optimal** | 20 | **2 / 20** | **0.967** | 1.5 ms | 16 % | 15.8 Mb/s |
-| controller, default ↔ application-opt. | 20 | 11 / 20 | 0.867 | 2.4 ms | 18 % | 15.5 Mb/s |
-| controller, default ↔ Poisson-opt. | 20 | 4 / 20 | 0.940 | 2.1 ms | 17 % | 15.7 Mb/s |
+| 802.11e default | 100 | 100 / 100 | 0.630 | 5.4 ms | 46 % | 14.3 Mb/s |
+| saturation-optimal | 100 | 100 / 100 (from n ≈ 9) | 0.390 | 20.9 ms | 55 % | 10.3 Mb/s |
+| MMPP-optimal | 100 | 73 / 100 | 0.805 | 3.5 ms | 33 % | 15.0 Mb/s |
+| application-optimal | 100 | 49 / 100 | 0.886 | 2.3 ms | 17 % | 15.6 Mb/s |
+| **Poisson-optimal** | 100 | **12 / 100** | **0.973** | 1.4 ms | 15 % | 15.9 Mb/s |
+| controller, default ↔ application-opt. | 100 | 45 / 100 | 0.895 | 2.2 ms | 16 % | 15.7 Mb/s |
+| controller, default ↔ Poisson-opt. | 100 | 11 / 100 | 0.971 | 1.5 ms | 15 % | 15.9 Mb/s |
 
 (A run "collapses" if in any 3 s window more than half of its VI packets are late or lost. Per window the share is bimodal: thresholds of 0.5 and 0.8 give identical counts, and only about 1 % of windows fall between 0.2 and 0.8.)
 
 **Findings:**
 
 1. **The peak decides the day, and the peak is bistable.** Below about 10 stations every searched set meets the targets and the curves coincide. At 11–12 stations a run either stays near 1 % late VI packets or flips, at a random moment, to almost 100 %, and stays there until n falls back to about 10. That is a metastable congestion collapse: once the queues hold a backlog, the extra contention keeps them full. It is a hysteresis loop, and a quasi-static model cannot have it.
-2. **Hysteresis costs more than Jensen.** For the default set, the quasi-static prediction (the load curve f(n) averaged over the day's n(t)) gives VI on-time 0.825, already far below the 0.9997 at the mean load n̄ = 7: Jensen's gap. The measured day is 0.633. The extra 0.19 is the hysteresis: the collapse persists while the load decreases.
-3. **The best policy is the one with the most margin at the peak, not the one with the best average.** The Poisson-optimal set, searched at the hardest load, collapses in 2 of 20 runs (the difference from 9 of 20 is significant, p ≈ 0.03). The application-optimal set, searched at 10 stations of exactly this traffic, collapses in 9 of 20. Every other static set always collapses.
-4. **Gain scheduling adds nothing here.** Each controller is never better than its own high-load set: 4 vs 2 and 11 vs 9 collapses (Fisher exact test p ≈ 0.66 and 0.75, so no difference either way). It switches at about n = 8 (busy 0.65), long before the peak, so at the peak it *is* the static set. Below the switch point all sets meet the targets, so the default's only advantage at low load is BE delay, which is a few ms. §7.3 predicted this: the day is quasi-static, so a fixed set chosen for the peak is enough. A controller pays only where the load changes as fast as the network's poles, and that is the MMPP time scale (≈ 0.1 s), which an EWMA of 100 ms samples cannot follow.
+2. **Hysteresis costs more than Jensen.** For the default set, the quasi-static prediction (the load curve f(n) averaged over the day's n(t)) gives VI on-time 0.828, already far below the 0.9999 at the mean load n̄ = 7: Jensen's gap. The measured day is 0.630. The extra 0.20 is the hysteresis: the collapse persists while the load decreases.
+3. **The best policy is the one with the most margin at the peak, not the one with the best average.** The Poisson-optimal set, searched at the hardest load, collapses in 12 of 100 runs. The application-optimal set, searched at 10 stations of exactly this traffic, collapses in 49 of 100 (Fisher exact test p ≈ 10⁻⁸). The MMPP-optimal set collapses in 73 of 100, and the default and the saturation-optimal set in every run.
+4. **Gain scheduling adds nothing here.** Each controller is never better than its own high-load set: 11 vs 12 and 45 vs 49 collapses out of 100 (Fisher exact test p ≈ 1.0 and 0.67, so no difference either way). It switches about six times per day, at about n = 8 (busy 0.65), long before the peak, so at the peak it *is* the static set. Below the switch point all sets meet the targets, so the default's only advantage at low load is BE delay, which is a few ms. §7.3 predicted this: the day is quasi-static, so a fixed set chosen for the peak is enough. A controller pays only where the load changes as fast as the network's poles, and that is the MMPP time scale (≈ 0.1 s), which an EWMA of 100 ms samples cannot follow.
 
 So the control-theoretic answer to "when should EDCA adapt?" is:
 - **not to time of day:** a fixed set chosen for margin at the peak is enough;
@@ -470,7 +470,7 @@ So the control-theoretic answer to "when should EDCA adapt?" is:
 
 At r = 1 the output is byte-identical to the n-only runs, so all earlier results stand.
 
-**Steady state: 12 stations at r = n_eq / 12, against n_eq stations at full rate** (220 runs, 5 seeds):
+**Steady state: 12 stations at r = n_eq / 12, against n_eq stations at full rate** (4,400 runs, 100 seeds):
 
 ![Stations vs rate](assets/img/final/fin_ratecurve.png)
 
@@ -479,32 +479,34 @@ At r = 1 the output is byte-identical to the n-only runs, so all earlier results
 | QoS capacity [station-equivalents] | via stations | via rate (12 STAs) |
 |---|---|---|
 | Poisson, default | 8 | 7 |
-| Poisson, Poisson-optimal | 9 | 9 |
-| application, default | 9 | 8 |
+| Poisson, Poisson-optimal | 9 | 8 † |
+| application, default | 8 | 8 |
 | application, Poisson-optimal | 10 | 10 |
 
-- **Below capacity the two routes are the same plant.** Up to 10 station-equivalents the routes agree: VI on-time within 0.04 and BE delay within its confidence interval. The busy fraction agrees within 0.02, except at the lowest loads, where the 12 stations' unscaled voice adds up to 0.04. The aggregate load is what matters, so the quasi-static analysis of §7.3 can use either.
-- **At the edge, contenders matter for the default set.** At 11 station-equivalents, 12 stations at 11/12 rate collapse where 11 full-rate stations do not. VI on-time is 0.087 vs 0.759 (application) and 0.097 vs 0.449 (Poisson). One more contender at the same load is enough to tip the default's small VO/VI windows into the collapse of §7.4.
-- **The Poisson-optimal set removes that sensitivity.** Both routes agree to 0.01 at every load: with VI's window at 15–15, the extra contender costs nothing.
+† A borderline miss: VI on time 0.990 vs 0.993 at 9 station-equivalents, just under the 0.99 target.
 
-**Compressed day through λ(t)** (80 runs, 10 seeds). This is the same aggregate load as the n(t) day at every moment, carried two ways: 12 stations with r(t) from 1/6 to 1, or 7 heavier stations with r(t) from 2/7 to 12/7.
+- **Below capacity the two routes are the same plant.** Up to 10 station-equivalents the routes agree: VI on-time within 0.04 and BE delay within about 30 %. The busy fraction agrees within 0.02 under Poisson; under application traffic the 12 stations' unscaled voice adds up to 0.04. The aggregate load is what matters, so the quasi-static analysis of §7.3 can use either.
+- **At the edge, contenders matter for the default set.** At 11 station-equivalents, 12 stations at 11/12 rate collapse much more often than 11 full-rate stations. VI on-time is 0.32 vs 0.78 (application) and 0.18 vs 0.35 (Poisson). One more contender at the same load is enough to tip the default's small VO/VI windows into the collapse of §7.4.
+- **The Poisson-optimal set removes that sensitivity.** Both routes agree to within 0.01 of VI on-time at every load: with VI's window at 15–15, the extra contender costs nothing.
+
+**Compressed day through λ(t)** (800 runs, 100 seeds). This is the same aggregate load as the n(t) day at every moment, carried two ways: 12 stations with r(t) from 1/6 to 1, or 7 heavier stations with r(t) from 2/7 to 12/7.
 
 ![λ(t) day](assets/img/final/fin_rateday.png)
 
 | Policy | n(t) day: runs collapsed | λ(t) day, 12 STAs | λ(t) day, 7 STAs | VI on-time: n(t) / 12 STAs / 7 STAs |
 |---|---|---|---|---|
-| 802.11e default | 5 / 5 | 10 / 10 | **0 / 10** | 0.633 / 0.747 / **0.983** |
-| saturation-optimal | 5 / 5 | 10 / 10 | — | 0.386 / 0.579 / — |
-| Poisson-optimal | 2 / 20 | 0 / 10 | 0 / 10 | 0.967 / 0.997 / 0.998 |
-| application-optimal | 9 / 20 | 2 / 10 | — | 0.889 / 0.972 / — |
-| controller, default ↔ application-opt. | 11 / 20 | 3 / 10 | — | 0.867 / 0.953 / — |
-| controller, default ↔ Poisson-opt. | 4 / 20 | 0 / 10 | — | 0.940 / 0.997 / — |
+| 802.11e default | 100 / 100 | 100 / 100 | **0 / 100** | 0.630 / 0.750 / **0.984** |
+| saturation-optimal | 100 / 100 | 100 / 100 | — | 0.390 / 0.577 / — |
+| Poisson-optimal | 12 / 100 | 2 / 100 | 0 / 100 | 0.973 / 0.995 / 0.999 |
+| application-optimal | 49 / 100 | 29 / 100 | — | 0.886 / 0.954 / — |
+| controller, default ↔ application-opt. | 45 / 100 | 30 / 100 | — | 0.895 / 0.954 / — |
+| controller, default ↔ Poisson-opt. | 11 / 100 | 5 / 100 | — | 0.971 / 0.991 / — |
 
 **Findings:**
 
-1. **Fewer, busier stations do not collapse; more, lighter ones do.** With the default set, 7 stations carrying the full peak never collapse (0 / 10, VI 0.983). 12 stations carrying the same load always do (10 / 10; Fisher p ≈ 10⁻⁵). At the peak, the number of contenders, not the offered load, decides whether EDCA survives. So a λ(t)-only model of the busy hour, as in A1, *understates* the risk when the busy hour means more users.
-2. **The n(t) and 12-station λ(t) days are statistically the same.** The λ(t) day collapses less often (for example 2 / 10 vs 9 / 20 for the application-optimal set), but none of these differences is significant (p = 0.25–0.54). The likely reason for the lower rate is exposure: the rounded n(t) holds exactly 12 stations for 17 s, while the continuous λ(t) averages about 11.8 station-equivalents over the same 17 s, and collapse is very convex in load near the edge.
-3. **The policy ranking does not change.** Saturation-optimal is worst, Poisson-optimal is best and never collapses under λ(t), and neither controller beats its own high-load set. The conclusions of §6.5 and §7.4 hold for both forms of time variation.
+1. **Fewer, busier stations do not collapse; more, lighter ones do.** With the default set, 7 stations carrying the full peak never collapse (0 / 100, VI 0.984). 12 stations carrying the same load always do (100 / 100; Fisher p < 10⁻⁵⁰). At the peak, the number of contenders, not the offered load, decides whether EDCA survives. So a λ(t)-only model of the busy hour, as in A1, *understates* the risk when the busy hour means more users.
+2. **The 12-station λ(t) day collapses less often than the n(t) day.** With 100 seeds the difference is significant for the Poisson-optimal set (2 vs 12 of 100, p ≈ 0.01), the application-optimal set (29 vs 49, p ≈ 0.006) and its controller (30 vs 45, p ≈ 0.04); only the Poisson-optimal controller's difference (5 vs 11, p ≈ 0.19) is not. The likely reason is exposure: the rounded n(t) holds exactly 12 stations for 17 s, while the continuous λ(t) averages about 11.8 station-equivalents over the same 17 s, and collapse is very convex in load near the edge.
+3. **The policy ranking does not change.** Saturation-optimal is worst, Poisson-optimal is best (2 / 100 collapses with 12 stations, none with 7), and neither controller beats its own high-load set. The conclusions of §6.5 and §7.4 hold for both forms of time variation.
 4. **For control:** the load the network sees at daily time scales is the product n·r, and is quasi-static either way. The *stability margin* at the peak, however, depends on n: for the default set, adding one contender (11 → 12 stations at the same load) moves the collapse threshold down by about one station-equivalent, while a set with a wide enough VI window does not move at all.
 
 ## 8. Limitations
@@ -521,7 +523,7 @@ At r = 1 the output is byte-identical to the n-only runs, so all earlier results
 **Search and statistics**
 - **Local optimum.** Greedy coordinate ascent on a grid, from the default, with 3 common seeds and 10 s runs. The optima are local, and a different start or a different objective weight could find other sets. The retry limit and σ (`CwGrowthFactor`, made available in A4) were not searched.
 - **Design load.** Each set is tuned at one load, and the QoS capacity is evaluated on a coarse grid (no n = 5 in the cross-evaluation).
-- **Seeds.** Five seeds per point in the load curves and the cross-evaluation, not the 10 recommended in A4. The intervals are shown in every figure. Near capacity, single runs can collapse (§7.4), so the seed means there are averages over two very different outcomes.
+- **Seeds.** Every evaluation point uses 100 seeds, so the 95 % intervals are narrow, but the search itself ran on only 3 common seeds and 10 s runs: the searched sets were chosen on noisier estimates than those used to evaluate them. Near capacity, single runs can collapse (§7.4), so the seed means there are averages over two very different outcomes; a capacity that sits on a target (application traffic, BK loss 5.4 % at n = 9) can move by one station with the seed set.
 - **Subjective targets and objective.** The QoS targets are the A3 choices. BE has no target, so the optima are free to push BE's delay up (§6.5), and J's weights (100 per unit violation, 0.01 per ms of BE delay) set that trade-off.
 
 **Control-theoretic analysis**
@@ -530,12 +532,12 @@ At r = 1 the output is byte-identical to the n-only runs, so all earlier results
 - **Bode.** The Bode gain is the gain of the fundamental (a describing function), not a linear transfer function.
 - **Time resolution.** The step response has 5 ms bins, so t₆₃ below 5 ms is not resolved.
 - **Controller.** Only one structure was tried: two sets, one busy-fraction threshold (0.6) and a hysteresis of 0.05. Its threshold, period and EWMA weight were not tuned.
-- **Collapse statistics.** These rest on 10–20 seeds per policy. Only large differences are significant: Poisson- vs application-optimal (p ≈ 0.03) and 7 vs 12 stations (p ≈ 10⁻⁵).
+- **Collapse statistics.** These rest on 100 seeds per policy. Poisson- vs application-optimal (p ≈ 10⁻⁸), 7 vs 12 stations (p < 10⁻⁵⁰) and n(t) vs λ(t) for most policies (p ≈ 0.006–0.04) are significant; controller vs its own high-load set is not.
 - **λ(t) mapping.** How a rate change applies is a modelling choice: voice is unchanged, video scales its frame size (adaptive bitrate) and the other classes scale their arrival rate. Another mapping, such as more video frames per second, would load the MAC differently.
 
 ## 9. Conclusion
 
-- **Research question.** The saturation-optimal EDCA set is not the best under realistic, non-saturated traffic: it is the worst of the five sets, losing two stations of QoS capacity against the 802.11e default.
+- **Research question.** The saturation-optimal EDCA set is not the best under realistic, non-saturated traffic: it is the worst of the five sets, losing one to two stations of QoS capacity against the 802.11e default.
 - **What decides it.** It is decided less by packet lengths than by *when* traffic arrives and by *how each class behaves*: video frames, heavy-tailed web objects and smooth background traffic. Every non-saturated optimum puts BE below BK, the reverse of the default.
 - **Control-theoretic view.** It explains the results and sets the design rules:
   - the knobs' signs flip between operating regimes;
