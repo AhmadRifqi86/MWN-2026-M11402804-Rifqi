@@ -155,6 +155,25 @@ The **same message sizes and mean rates** are used in every non-saturated model,
 | **n(t)** | number of active stations varies over time (step, sine, compressed day); traffic per station = Poisson (step, sine) or application models (day) | time-of-day load as *more users* (A3 discussion) |
 | **λ(t)** | n fixed, every station's rate scaled by r(t) (constant sweep or compressed day; details in §7.5) | time-of-day load as *busier users*, A1's original λ₁(t) |
 
+**The application models per AC.** Poisson and MMPP apply one arrival rule to all four ACs. The application model instead gives each AC the arrival pattern of the application it carries:
+
+![Application traffic per AC](assets/img/final/slides/app_traffic.png)
+
+*One station's messages under `--traffic=real`, one row per AC; bar height = message size. The time spans differ: 6 s for VO, 12 s for BE, 0.25 s for VI and BK.*
+
+| AC | Model | Arrival process | Message size | Mean rate | Source / deviation |
+|---|---|---|---|---|---|
+| VO | voice call, Brady talkspurts [12] | 2-state ON/OFF: talkspurt ~ Exp(mean 1.0 s), silence ~ Exp(mean 1.35 s), so 43 % of the time talking; one frame every 20 ms in a talkspurt, one SID frame every 160 ms in silence | 172 B (160 B G.711 + 12 B RTP) in talkspurts, 22 B SID in silence | ≈ 30 kb/s | **Spec:** G.711 at 64 kb/s, 20 ms frames [16]; RTP header 12 B; Brady's ON/OFF means [12]. **Deviation:** the 22 B SID every 160 ms is borrowed from AMR's comfort-noise update [17] (G.711 has no fixed SID interval); no IP/UDP header (28 B), because ns-3 packet sockets carry none, so a real VoIP frame would be 200 B. |
+| VI | XR / cloud-gaming video, 3GPP model (A2) | periodic, 60 fps (16.7 ms), each frame shifted by an independent jitter ~ truncated Gaussian (STD 2 ms, \|J\| ≤ 4 ms) | frame ~ truncated Gaussian, mean 3125 B, STD 10.5 %, 50–150 % of the mean; split into 2–4 packets of ≤ 1400 B that enter the queue together | 1.5 Mb/s | **Spec:** frame rate, frame-size distribution (STD 10.5 %, 50–150 %) and jitter (STD 2 ms, ±4 ms) follow 3GPP TR 38.838 [14]. **Deviation:** the rate is scaled down from 3GPP's 30–60 Mb/s XR streams to 1.5 Mb/s, so that several stations fit on 802.11a; the 1400 B split is the A2 choice. |
+| BE | web browsing, heavy-tailed ON/OFF [13] | browsing (ON) and reading (OFF) periods ~ Pareto, α = 1.4, means 0.2 s / 0.6 s (ON 25 % of the time); objects arrive as a Poisson process during ON, at 4× the mean object rate | object ~ truncated Pareto, α = 1.5, x_m = 4 kB, cap 200 kB (mean ≈ 10.3 kB); 1–143 packets | 0.5 Mb/s | **Literature, not a spec:** heavy-tailed ON/OFF with Pareto sizes and α ≈ 1–1.5 follow Crovella and Bestavros [13]. **Own choice:** the ON/OFF means, the 4–200 kB range and the rate, compressed so that bursts occur within a 20 s run. A standard HTTP model (3GPP) would use a lognormal main object, Pareto embedded objects and ≈ 30 s reading times. |
+| BK | rate-limited backup | constant bit rate: one packet every 12.8 ms (= 800 B · 8 / 0.5 Mb/s) | uniform 200–1400 B, one packet | 0.5 Mb/s | **Own choice:** no standard defines a background-traffic model; CBR is the simplest smooth source. |
+
+What the four shapes mean for the MAC:
+- **VO** is light and periodic. Its talkspurts switch the station's voice load on and off at second time scales, far slower than the MAC's time constants (§7.2).
+- **VI** is periodic but arrives in **bursts of 2–4 packets per frame**. When the frames of several stations overlap, those bursts collide, which is why the VI window matters so much (§6.4, finding 2). The jitter is small, so frames are more regular than Poisson frames, and VI meets its deadline at higher load under the application model than under Poisson (§6.2).
+- **BE** is the burstiest class: Pareto ON periods with occasional very long sessions, and Pareto objects of up to 143 packets queued at once. These bursts are what delay VI frames, and every non-saturated optimum pushes BE behind BK (§6.4).
+- **BK** is smooth and predictable, so it needs no priority to get its 0.5 Mb/s.
+
 The A1 plan carried the time-of-day load as one arrival rate λ₁(t). In a WLAN the busy hour is mostly more users rather than faster users, since a call or a video stream has the same rate at any hour. So the main experiments use n(t), and λ(t) is run as well to test whether the difference matters (§7.5). Both are compared at the same aggregate load n·r.
 
 ### 4.3 Parameter policies compared
@@ -518,6 +537,7 @@ At r = 1 the output is byte-identical to the n-only runs, so all earlier results
 
 **Traffic**
 - **Synthetic models.** Brady's talkspurt statistics are from 1969 telephony, the XR model is 3GPP's, and the Pareto web model is generic. No trace-driven traffic was used.
+- **Spec deviations in the application models** (§4.2). Only the VI frame/jitter model and VO's G.711 frame and talkspurt statistics come from a specification or a classic measurement. The VO comfort-noise interval is AMR's, not G.711's; no IP/UDP header is carried, so every packet is 28 B shorter than on a real network (≈ 14 % of a voice frame, < 2 % of a video packet); the XR rate is scaled down 20–40× from 3GPP's; and BE's ON/OFF periods, object-size range and every class's mean rate are design choices, not measured values.
 - **One mean rate.** Per-station traffic is the same in every run (2.5 Mb/s), and n is the only load knob. Heterogeneous stations, such as some video-only and some web-only, are not tested.
 
 **Search and statistics**
@@ -563,5 +583,7 @@ At r = 1 the output is byte-identical to the n-only runs, so all earlier results
 11. P. M. Morse, "Stochastic properties of waiting lines," *Operations Research*, vol. 3, no. 3, pp. 255–261, 1955.
 12. P. T. Brady, "A model for generating on-off speech patterns in two-way conversation," *Bell Syst. Tech. J.*, vol. 48, no. 7, pp. 2445–2472, 1969.
 13. M. E. Crovella and A. Bestavros, "Self-similarity in World Wide Web traffic: evidence and possible causes," *IEEE/ACM Trans. Netw.*, vol. 5, no. 6, pp. 835–846, Dec. 1997.
-14. 3GPP TR 38.838, "Study on XR (Extended Reality) evaluations for NR," Rel-17.
+14. 3GPP TR 38.838, "Study on XR (Extended Reality) evaluations for NR," Release 17, 2021, §5.1 (XR traffic model: frame rate, frame-size and jitter distributions).
 15. ITU-T Rec. G.114, "One-way transmission time," 2003.
+16. ITU-T Recommendation G.711, "Pulse code modulation (PCM) of voice frequencies," 1988.
+17. 3GPP TS 26.093, "Mandatory speech codec speech processing functions; AMR speech codec; Source controlled rate operation" (SID update every 8 frames = 160 ms).
