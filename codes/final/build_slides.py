@@ -470,6 +470,26 @@ for i, (h, t, k) in enumerate([
          "n(t) and λ(t) change the total load **over a day**: more users or busier users.", "g")]):
     card(s, MX + i * (cw3 + 0.2), 5.8, cw3, 1.35, h, t, kind=k, size=12.5)
 
+# ================================================================ 7c realistic per-AC models
+s = slide(8)
+header(s, 8, "Modification · realistic traffic per AC", "The realistic model: each AC behaves like its real application")
+picture(s, SF("app_traffic.png"), MX, TOP - 0.05, 7.55, 3.75)
+card(s, MX, TOP + 3.85, 7.55, 1.35, "Why per-application models",
+     "Each AC gets the arrival pattern of the application it carries: **periodic** (VO, VI, BK) or "
+     "**heavy-tailed** (BE). Message sizes and mean rates are the same as in the Poisson and MMPP runs, "
+     "so only the timing differs.", kind="a", size=12.5)
+rx, rw = MX + 7.75, CW - 7.75
+for i, (h, t) in enumerate([
+        ("VO · talkspurts (Brady 1969)", "Talk ~1.0 s, silence ~1.35 s (exponential): 43 % talking. G.711 "
+         "frame 172 B every 20 ms, 22 B comfort noise every 160 ms. **≈ 30 kb/s.**"),
+        ("VI · XR video (3GPP, A2)", "60 fps, ±4 ms jitter. Frame ≈ 3125 B (Gaussian, ±10.5 %) → "
+         "2–4 packets that arrive **together**. **1.5 Mb/s.**"),
+        ("BE · web, Pareto ON/OFF", "Browsing ~0.2 s / reading ~0.6 s, Pareto α = 1.4. Objects Pareto "
+         "α = 1.5, 4–200 kB: rare **huge bursts**. **0.5 Mb/s.**"),
+        ("BK · backup, CBR", "One packet every 12.8 ms, uniform 200–1400 B. Smooth and predictable. "
+         "**0.5 Mb/s.**")]):
+    card(s, rx, TOP + i * 1.31, rw, 1.21, h, t, kind=("a", "p", "g", "n")[i], size=11.5)
+
 # ================================================================ 8 greedy search
 s = slide(8)
 header(s, 8, "Modification · policy search", "Greedy search over the 12 EDCA knobs, once per traffic model")

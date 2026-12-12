@@ -43,6 +43,15 @@
   "Do not confuse this with n(t) and lambda(t): those change the total load over a day, minutes to hours. Poisson and MMPP shape the timing inside one second."
  ],
  [
+  "The previous slide showed Poisson and MMPP: the same rule for every AC, only the timing changes. The realistic model instead gives each AC the arrival pattern of the application it carries.",
+  "Figure: one station's messages over time, one row per AC; bar height is the message size. Note the different time axes: 6 s for voice, 12 s for web, a quarter second for video and backup.",
+  "VO, voice: Brady's talkspurt model from 1969 telephony. A speaker talks for about 1 second and is silent for about 1.35 seconds, both exponential, so 43 % of the time talking. While talking, G.711 sends a 172-byte packet every 20 ms (160 B speech plus RTP header); in silence only a 22-byte comfort-noise frame every 160 ms. Average about 30 kb/s.",
+  "VI, XR video: the 3GPP model already used in A2. A frame every 16.7 ms (60 fps) with up to 4 ms jitter. The frame is about 3125 bytes, Gaussian with 10.5 % spread, cut into 1400-byte packets, so 2 to 4 packets arrive at the same instant. That is why overlapping frames from different stations collide, and why VI must be within 10 ms. 1.5 Mb/s.",
+  "BE, web: heavy-tailed ON/OFF. Browsing periods average 0.2 s, reading periods 0.6 s, both Pareto with alpha 1.4, so occasionally very long. During browsing, objects arrive at random; object size is Pareto, alpha 1.5, from 4 kB up to 200 kB, mean about 10 kB. Most objects are small, a few are huge: one 200 kB object is 143 packets in the queue at once. 0.5 Mb/s.",
+  "BK, backup: constant bit rate. One packet every 12.8 ms, size uniform 200 to 1400 bytes. Perfectly smooth, so it needs no priority; that is why the optima can put BE below BK.",
+  "TAKEAWAY: same sizes and mean rates as Poisson and MMPP. Voice, video and backup are more regular than Poisson, web is far burstier. This is why realistic traffic is easier for video than Poisson, but BE bursts are what the search learns to push back."
+ ],
+ [
   "(a) The 12 knobs: CWmin, CWmax and AIFSN for each of the four ACs, starting from the 802.11e default.",
   "(b) One step: try every knob one grid step up and down, simulate each, keep the best. If it improves J, move and keep pushing the same knob. Stop when nothing improves.",
   "(c) A real run: under realistic traffic, one move, raising BE's AIFSN from 3 to 8, fixes almost everything.",

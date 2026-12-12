@@ -445,7 +445,95 @@ def arrivals():
     print("wrote arrivals.png")
 
 
+# ------------------------------------------------------------------ application (realistic) traffic per AC
+def app_traffic():
+    """One station's four application flows as in mm-edca.cc --traffic=real: message size vs time."""
+    rng = np.random.default_rng(7)
+
+    def tnorm(mu, sd, lo, hi):
+        while True:
+            x = rng.normal(mu, sd)
+            if lo <= x <= hi:
+                return x
+
+    def pareto_period(alpha, mean):
+        xm = mean * (alpha - 1) / alpha
+        return xm / (1 - rng.random()) ** (1 / alpha)
+
+    def pareto_trunc(alpha, xm, cap):
+        r = (xm / cap) ** alpha
+        return xm / (1 - rng.random() * (1 - r)) ** (1 / alpha)
+
+    fig, axs = plt.subplots(4, 1, figsize=(11.2, 5.5), gridspec_kw={"hspace": 0.75})
+    # VO: Brady talkspurts, 172 B every 20 ms while talking, 22 B SID every 160 ms in silence
+    T = 6.0
+    t, on, segs = 0.0, True, []
+    while t < T:
+        d = rng.exponential(1.0 if on else 1.35)
+        segs.append((t, min(t + d, T), on)); t += d; on = not on
+    xs, ys = [], []
+    for x0, x1, o in segs:
+        step, size = (0.020, 172) if o else (0.160, 22)
+        k = x0
+        while k < x1:
+            xs.append(k); ys.append(size); k += step
+        if o:
+            axs[0].axvspan(x0, x1, color=CARD, lw=0)
+    axs[0].vlines(xs, 0, ys, color=AC_COL["VO"], lw=0.9)
+    axs[0].set(xlim=(0, T), ylim=(0, 220))
+    axs[0].set_yticks([22, 172], ["22 B", "172 B"])
+    axs[0].set_title("VO · voice: 172 B every 20 ms while talking (shaded), 22 B every 160 ms in silence", loc="left", fontsize=13.5, color=INK)
+    # VI: 60 fps frames, +-4 ms jitter, size N(3125, 10.5 %) truncated to 50-150 %
+    T = 0.25
+    k, xs, ys = 0, [], []
+    while True:
+        tk = k / 60 + tnorm(0, 0.002, -0.004, 0.004)
+        if tk > T:
+            break
+        if tk >= 0:
+            xs.append(tk); ys.append(tnorm(3125, 0.105 * 3125, 1562, 4688))
+        k += 1
+    for g in np.arange(0, T, 1 / 60):
+        axs[1].axvline(g, color=HAIR, lw=0.8, ls=":")
+    axs[1].vlines(xs, 0, ys, color=AC_COL["VI"], lw=2.2)
+    for lvl in (1400, 2800, 4200):
+        axs[1].axhline(lvl, color=FAINT, lw=0.7, ls="--")
+    axs[1].set(xlim=(0, T), ylim=(0, 4900))
+    axs[1].set_yticks([1400, 2800, 4200], ["1400 B", "2800 B", "4200 B"])
+    axs[1].set_title("VI · video: one frame per 16.7 ms (dotted), cut into 1400 B packets (dashed)", loc="left", fontsize=13.5,
+                     color=INK)
+    # BE: Pareto ON/OFF periods, Poisson objects during ON, object size Pareto 4-200 kB
+    T = 12.0
+    t, on, xs, ys = 0.0, False, [], []
+    lam_on = (0.5e6 / 8 / 10300) / 0.25
+    while t < T:
+        d = pareto_period(1.4, 0.2 if on else 0.6)
+        if on:
+            axs[2].axvspan(t, min(t + d, T), color=WARM, lw=0)
+            k = t + rng.exponential(1 / lam_on)
+            while k < t + d and k < T:
+                xs.append(k); ys.append(pareto_trunc(1.5, 4000, 200000) / 1000); k += rng.exponential(1 / lam_on)
+        t += d; on = not on
+    axs[2].vlines(xs, 1, ys, color=AC_COL["BE"], lw=1.3)
+    axs[2].set_yscale("log")
+    axs[2].set(xlim=(0, T), ylim=(1, 300))
+    axs[2].set_yticks([4, 20, 200], ["4 kB", "20 kB", "200 kB"])
+    axs[2].minorticks_off()
+    axs[2].set_title("BE · web: objects of 4–200 kB in browsing periods (shaded); long reading gaps", loc="left", fontsize=13.5, color=INK)
+    # BK: CBR, one packet of U(200, 1400) B every 12.8 ms (0.5 Mb/s)
+    T = 0.25
+    xs = np.arange(0, T, 800 * 8 / 0.5e6)
+    axs[3].vlines(xs, 0, rng.uniform(200, 1400, len(xs)), color=AC_COL["BK"], lw=2.2)
+    axs[3].set(xlim=(0, T), ylim=(0, 1500))
+    axs[3].set_yticks([200, 800, 1400], ["200 B", "800 B", "1400 B"])
+    axs[3].set_title("BK · backup: constant rate, one packet every 12.8 ms", loc="left", fontsize=13.5, color=INK)
+    for a in axs:
+        a.tick_params(labelsize=11.5)
+    fig.text(0.995, -0.035, "x axis: time [s], note the different spans", ha="right", fontsize=11.5, color=MUTED)
+    save(fig, "app_traffic.png")
+
+
 if __name__ == "__main__":
     for f in (topology, load_forms, greedy, objective, backoff_flow, metrics, bode_sketch, jensen, flow,
-              arrivals):
+              arrivals, app_traffic):
         f()
